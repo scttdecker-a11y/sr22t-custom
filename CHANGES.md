@@ -1,3 +1,12 @@
+# 0.7.0
+Oxygen quantity and use (module 39).
+- Bottle 77 cu ft at 1,800 psi, pressure in proportion to contents (Precise Flight supplement 102NMAN0001 Rev F).
+- O2D2 from the Mountain High EDS 2G manual p. 14, cylinder KF-077: 133.6, 64.7 and 50.3 h at 10, 15 and 18,000 ft in N or D mode,
+  34.5 and 22.5 h at 20 and 25,000 ft in F mode. Flowmeter and PreciseFlow read off supplement figures 25 and 27.
+- Oxygen page with switch, users, delivery and Fill O2. Pressure, users and delivery are saved.
+- OXYGEN QTY warning, caution and advisory, and OXYGEN FAULT. The engine page gauge and the PFD's engine display show the pressure.
+- The Oxygen softkey now opens the page instead of switching the oxygen. The valve needs the CABIN LIGHTS/OXY breaker to move.
+
 # 0.6.0
 Electrical system, replacing the estimated gauges of 0.5.x (module 34 rewritten). The simulator's wiring is unchanged.
 - Bus voltages, diodes, alternators and both batteries calculated five times a second from the POH layout (7-46 to 7-52).

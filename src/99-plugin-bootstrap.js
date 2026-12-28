@@ -15,6 +15,7 @@
                 step('engine page colours', function () { patchEngineTempPanel(component); });
                 step('engine strip colours', function () { patchEngineStrip(component); });
                 step('alternator amps', function () { patchElectricalPanel(component); });
+                step('oxygen displays', function () { patchOxygenDisplays(component); });
                 step('fuel entry page', function () { patchFuelEntryPage(component); });
                 step('anti-ice panel', function () { patchAntiIcePanel(component); });
             };
@@ -77,6 +78,7 @@
             step('new alerts', function () { installNewAlerts(binder); });
             step('engine model', function () { installEngineModel(binder); });
             step('TKS', function () { installTksModel(binder); });
+            step('oxygen', function () { installOxygenModel(binder); });
             step('electrical model', function () { installElectricalModel(binder); });
             step('electrical guard', function () { installElectricalGuard(binder); });
             step('CDI startup', function () { installCdiStartup(binder); });

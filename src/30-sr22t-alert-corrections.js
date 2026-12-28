@@ -117,6 +117,8 @@
         };
         const oxy = SR22T_CFG.oxygenAlerts ? alert('sr22t-oxy', 'OXYGEN RQD', 'Oxygen is required.', [W, C]) : null;
         const oxyLeft = SR22T_CFG.oxygenAlerts ? alert('sr22t-oxy-left', 'OXYGEN LEFT ON', 'Oxygen system is left on after shutdown.', [A])[0] : null;
+        const oxyQty = SR22T_CFG.oxygenAlerts && SR22T_CFG.oxygenModel ? alert('sr22t-oxy-qty', 'OXYGEN QTY', 'Oxygen quantity is low.', [W, C, A]) : null;
+        const oxyFault = oxyQty ? alert('sr22t-oxy-fault', 'OXYGEN FAULT', 'Oxygen system fault.', [W], 5000)[0] : null;
         const brake = SR22T_CFG.brakeTempAlerts ? alert('sr22t-brake', 'BRAKE TEMP', 'Brake temperature is high.', [W, C]) : null;
         const imbalance = SR22T_CFG.tksModel ? alert('sr22t-tks-imb', 'ANTI ICE QTY', 'Fluid quantity imbalance has been detected (TKS).', [C])[0] : null;
         const flow = SR22T_CFG.tksModel ? alert('sr22t-tks-flow', 'ANTI ICE FLOW', 'Flow rate is low (TKS).', [W], 5000)[0] : null;
@@ -133,6 +135,15 @@
                     oxy[0].set(alt > 14000 && !on);
                     oxy[1].set(above > 1800);
                     oxyLeft.set(on && onGround && !(simNum('GENERAL ENG COMBUSTION:1', 'bool') > 0));
+                }
+                if (oxyQty && simNum('L:SR22T_OXY_LIVE', 'number') > 0) {
+                    // POH 3-42, 3A-24, 3A-25: warning below 400 psi, caution 400 to 800. An advisory while below 12,500 ft with the
+                    // system off. FAULT here means switched on with too little pressure to flow; under 200 psi is an estimate.
+                    const psi = simNum('L:SR22T_OXY_PSI', 'number'), high = simNum('PRESSURE ALTITUDE', 'feet') > 12500, on = simNum('L:SR22T_OXYGEN_ON', 'bool') > 0, use = on || high;
+                    oxyQty[0].set(use && psi < 400);
+                    oxyQty[1].set(use && psi >= 400 && psi < 800);
+                    oxyQty[2].set(!use && psi < 800);
+                    oxyFault.set(on && high && psi < 200);
                 }
                 if (brake) {
                     const f = brakes.update(dt, simNum('BRAKE LEFT POSITION', 'percent over 100'), simNum('BRAKE RIGHT POSITION', 'percent over 100'),

@@ -225,7 +225,9 @@
 
         const props = { viewService: viewService, bus: bus, menuSystem: menuSystem };
         let fuelPage = null;
-        registerHardwarePage({ mod: mod, F: F, Page: Sr22tPage, menuSystem: menuSystem, viewService: viewService, bus: bus, props: props, common: common });
+        const shared = { mod: mod, F: F, Page: Sr22tPage, menuSystem: menuSystem, viewService: viewService, bus: bus, props: props, common: common };
+        registerHardwarePage(shared);
+        registerOxygenPage(shared);
         viewService.registerView('Sr22tBreakerPage', function () { return F.buildComponent(BreakerPage, props); });
         viewService.registerView('Sr22tFuelMgmtPage', function () { const v = F.buildComponent(FuelPage, props); fuelPage = v.instance; return v; });
         bus.getSubscriber().on('simTime').atFrequency(1).handle(function (t) {
@@ -242,6 +244,7 @@
             const list = SR22T_CFG.systemPages && isMfdContext && sys.getPageList && sys.getPageList(2);
             if (!list || list.items.some(function (i) { return i && i.key === 'Sr22tBreakerPage'; })) return;
             list.items.push({ name: 'Fuel Management', key: 'Sr22tFuelMgmtPage' }, { name: 'Circuit Breakers', key: 'Sr22tBreakerPage' });
+            if (SR22T_CFG.oxygenModel) list.items.push({ name: 'Oxygen', key: 'Sr22tOxygenPage' });
             if (SR22T_CFG.hardwarePage) list.items.push({ name: 'Hardware Check', key: 'Sr22tHardwarePage' });
             sys.setPageList(2, list);
             sys.compute();
