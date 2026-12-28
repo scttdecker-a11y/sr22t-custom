@@ -1,0 +1,14 @@
+Parts of this package come from "SR20 Realism Mod" 1.0.1 by wazooda
+https://github.com/wazooda/SR20-Realism-Mod
+Licence: Creative Commons Attribution-NonCommercial 4.0, https://creativecommons.org/licenses/by-nc/4.0/
+
+Used: TAWS-B, SurfaceWatch, SafeTaxi, obstacle display, glide range ring, iPad flight plan transfer and voice code;
+airport maps and obstacle tiles; voice recordings; nosewheel castering, brake and idle settings.
+Changed: names and paths, SR22T glide ratio, no TAWS FAIL without the Companion app, SR22T wiring, idle value.
+Not used: the SR20 engine, weights, performance, checklists, or the copies of Microsoft's plugins inside that mod.
+wazooda has not reviewed or endorsed this package. Non-commercial use only: do not sell it.
+
+Data inside those parts
+- Taxiway names in the airport maps: (c) OpenStreetMap contributors, Open Database License (ODbL), https://www.openstreetmap.org/copyright
+- Obstacles: FAA Digital Obstacle File, 10/31/26 edition, United States only, 200 ft AGL and higher (public domain).
+For the simulator only. Not for real-world navigation.

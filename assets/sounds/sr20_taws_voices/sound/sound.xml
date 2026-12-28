@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Second sound-only attachment (docs/taws.md, docs/callouts.md): the first one (sr20_callouts) is full. A sound.xml has
+     twelve legacy-wav slots, custom_warning_cockpit_sound_01..12 (2026-10-31: slot 12 plays, 13 and 14 are silent, metered
+     on the Windows mixer). TAWS-B phrases in the author's ElevenLabs clone of the Garmin voice (tools/callouts/elevenlabs_voices.py,
+     Pilot's Guide Table 6-15), 48 kHz mono, RMS matched to voice_course in sr20_callouts. The PFD's Sr20TawsVoice
+     (tools/taws/sr20_taws_pfd.js) pulses L:SR20_TAWS_VOICE_<NAME> to 1 for the clip length + 0.3 s, one clip at a time.
+     The sim's own bank covers "Pull up", "Sink rate", "Don't sink", "Five hundred" (aural_pull_up etc. through
+     PLAY_INSTRUMENT_SOUND); the NXi's generic aural_*_f names do not exist on this aircraft.
+     Slots 10-11: Crosswind and Baro moved here from sr20_callouts slots 13-14 (never played there); their triggers stay
+     L:SR20_VOICE_CROSSWIND / _BARO from tools/callouts/sr20_voice.js. -->
+<SoundInfo Version="1.0">
+  <SimVarSounds>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_01" FileName="voice_terrain_terrain_pull_up" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_TERRAIN_TERRAIN_PULL_UP">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_02" FileName="voice_terrain_ahead_pull_up" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_TERRAIN_AHEAD_PULL_UP">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_03" FileName="voice_caution_terrain_caution_terrain" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_CAUTION_TERRAIN_CAUTION_TERRAIN">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_04" FileName="voice_terrain_ahead_terrain_ahead" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_TERRAIN_AHEAD_TERRAIN_AHEAD">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_05" FileName="voice_too_low_terrain" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_TOO_LOW_TERRAIN">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_06" FileName="voice_taws_not_available" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_TAWS_NOT_AVAILABLE">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_07" FileName="voice_taws_available" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_TAWS_AVAILABLE">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_08" FileName="voice_taws_system_failure" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_TAWS_SYSTEM_FAILURE">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_09" FileName="voice_taws_system_test_ok" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_TAWS_SYSTEM_TEST_OK">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_10" FileName="voice_crosswind" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_CROSSWIND">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_11" FileName="voice_baro" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_BARO">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <!-- slot 12 (the last legacy slot): "Airspeed", underspeed protection (docs/plans/underspeed_overspeed.md S2, S57 p.28) -->
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_12" FileName="voice_airspeed" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_AIRSPEED">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+  </SimVarSounds>
+</SoundInfo>

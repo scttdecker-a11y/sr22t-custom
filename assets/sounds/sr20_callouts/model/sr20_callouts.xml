@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sound-only attachment for the "six hundred" voice (docs/callouts.md). The model is a mesh-less helper in the
+     form of the stock function_interior helper.gltf (ASOBO_asset_optimized); a raw hand-written glTF cube gave the
+     attachment status "error" in Debug > Aircraft > Attachments (2026-10-20). -->
+<ModelInfo guid="{6f1c2a0e-5b7d-4c3e-9a21-7d0e5c1b2a60}" version="1.1">
+  <LODS>
+    <LOD minSize="0" ModelFile="sr20_callouts_lod0.gltf"/>
+  </LODS>
+</ModelInfo>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Third sound-only attachment (docs/plans/ap_disconnect.md): the callouts and TAWS attachments have used all twelve
+     legacy-wav slots. Slot 01: one cycle of the autopilot disconnect tone, pulsed per cycle on L:SR20_AFCS_TONE_DISC by
+     the PFD (tools/parity/sr20_ap_disc.js): 3 s for a manual disconnect, until acknowledged for an automatic one.
+     The wav is a synthesized stand-in (two falling tones), not Garmin audio; replace it with voice_catalog.py.
+     Slots 02-05: the author's four obstacle phrases (docs/plans/obstacles.md O5), pulsed by the TAWS voice queue
+     (L:SR20_TAWS_VOICE_<NAME>, tools/taws/sr20_taws_pfd.js). Slots 07-09: "Timer expired", "Vertical track",
+     "Spin, spin, spin" (L:SR20_VOICE_<NAME>, tools/callouts/sr20_voice.js; spin has no trigger yet).
+     Slot 06: the altitude alerting single chime at 200 ft to go (PG §2.3 p.74, G2.8), pulsed on L:SR20_VOICE_ALT_CHIME by
+     the PFD voice queue (tools/callouts/sr20_voice.js); a synthesized stand-in. -->
+<SoundInfo Version="1.0">
+  <SimVarSounds>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_01" FileName="tone_ap_disconnect" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_AFCS_TONE_DISC">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_02" FileName="voice_obstacle_obstacle_pull_up" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_OBSTACLE_OBSTACLE_PULL_UP">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_03" FileName="voice_obstacle_ahead_pull_up" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_OBSTACLE_AHEAD_PULL_UP">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_04" FileName="voice_caution_obstacle_caution_obstacle" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_CAUTION_OBSTACLE_CAUTION_OBSTACLE">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_05" FileName="voice_obstacle_ahead_obstacle_ahead" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_TAWS_VOICE_OBSTACLE_AHEAD_OBSTACLE_AHEAD">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_06" FileName="tone_altitude_chime" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_ALT_CHIME">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_07" FileName="voice_timer_expired" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_TIMER_EXPIRED">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_08" FileName="voice_vertical_track" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_VERTICAL_TRACK">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_09" FileName="voice_spin_spin_spin" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_SPIN_SPIN_SPIN">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+  </SimVarSounds>
+</SoundInfo>

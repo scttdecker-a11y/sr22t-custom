@@ -1,0 +1,5 @@
+package/
+package2024/
+dist/
+node_modules/
+*.zip

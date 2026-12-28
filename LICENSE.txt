@@ -1,0 +1,9 @@
+SR22T Custom
+Shared under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Parts of this work belong to others and keep their own terms:
+- msfs-g1000nxi-enhancements by slavadon and contributors: MIT License, see licenses/LICENSE-msfs-g1000nxi-enhancements.txt
+- SR20 Realism Mod by wazooda: CC BY-NC 4.0, see licenses/NOTICE-SR20-Realism-Mod.txt
+- Taxiway names: (c) OpenStreetMap contributors, Open Database License (ODbL)
+- Obstacles: FAA Digital Obstacle File, public domain

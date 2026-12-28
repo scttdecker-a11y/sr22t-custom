@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Second sound-only attachment (TAWS-B voices, docs/taws.md): same mesh-less helper form as sr20_callouts
+     (ASOBO_asset_optimized, like the stock function_interior helper.gltf; a raw glTF cube shows "error" in
+     Debug > Aircraft > Attachments). Own GUID and unique node id. -->
+<ModelInfo guid="{a3d9f2c4-7e1b-4f58-9b06-2c4e8d1f5a71}" version="1.1">
+  <LODS>
+    <LOD minSize="0" ModelFile="sr20_taws_voices_lod0.gltf"/>
+  </LODS>
+</ModelInfo>

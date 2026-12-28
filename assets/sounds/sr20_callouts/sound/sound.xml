@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "six hundred" (the author's recording). The PFD (Sr20Callouts.playSixHundred) pulses L:SR20_CALLOUT_600 to 1 for 2 s.
+     Slot 01 is also playable with PLAY_INSTRUMENT_SOUND (verified 2026-10-20) but the PFD does not use it.
+     voice_*: Perspective+ voice alerts (Pilot's Guide Appendix A p.505) in the author's ElevenLabs clone of the Garmin voice
+     (tools/callouts/elevenlabs_voices.py; 48 kHz mono, loudness matched to six_hundred). The PFD voice queue
+     (tools/callouts/sr20_voice.js) pulses L:SR20_VOICE_<NAME> to 1 for the clip length, one voice at a time.
+     2026-10-26: Stabilized Approach voices (PG §8.5 p.467, Appendix A p.505). The documented slots are 01..12: slot 01
+     (was a PLAY_INSTRUMENT_SOUND test of six_hundred, unused by the PFD) and 09-12 take Course / Glidepath / Glideslope /
+     Flaps / Tailwind. 2026-10-31: slots 13-14 are silent (metered on the Windows mixer: slot 12 plays, 13 and 14 add
+     nothing), so a sound.xml has exactly twelve legacy-wav slots; Crosswind and Baro moved to the second attachment
+     sr20_taws_voices (slots 10-11, same L-vars). -->
+<SoundInfo Version="1.0">
+  <SimVarSounds>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_02" FileName="six_hundred" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_CALLOUT_600">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_03" FileName="voice_minimums" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_MINIMUMS">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_04" FileName="voice_engaging_autopilot" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_ENGAGING_AUTOPILOT">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_05" FileName="voice_altitude" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_ALTITUDE">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_06" FileName="voice_taxiway" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_TAXIWAY">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_07" FileName="voice_runway_too_short" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_RUNWAY_TOO_SHORT">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_08" FileName="voice_check_runway" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_CHECK_RUNWAY">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_01" FileName="voice_course" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_COURSE">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_09" FileName="voice_glidepath" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_GLIDEPATH">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_10" FileName="voice_glideslope" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_GLIDESLOPE">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_11" FileName="voice_flaps" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_FLAPS">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+    <Sound WwiseData="false" WwiseEvent="custom_warning_cockpit_sound_12" FileName="voice_tailwind" ViewPoint="Inside"
+           Continuous="false" LocalVar="SR20_VOICE_TAILWIND">
+      <Range LowerBound="0.5" UpperBound="1.5"/>
+    </Sound>
+  </SimVarSounds>
+</SoundInfo>

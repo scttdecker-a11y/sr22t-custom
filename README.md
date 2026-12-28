@@ -1,0 +1,253 @@
+# SR22T Custom
+
+Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
+
+**Status: 0.5.10, early test version.** It passes automated tests against the simulator's avionics code but has not been flown yet. Expect things to fix.
+
+**For flight simulation only.** Do not use it for real-world flight, navigation or training credit.
+
+**Contents:** [Install](#install) · [Controls](#set-up-your-controls) · [First start](#your-first-start) · [All features](#all-features) · [Alerts](#alerts) · [Settings](#settings) · [Companion app](#optional-companion-app) · [Limits](#known-limits) · [Credits](#credits-and-license)
+
+## Install
+
+You need MSFS 2024 with the stock Cirrus SR22T. It does not work in MSFS 2020.
+
+1. Close the simulator.
+2. Open your packages folder. Paste one of these into the File Explorer address bar:
+   - **Steam:** `%APPDATA%\Microsoft Flight Simulator 2024\Packages\`
+   - **Microsoft Store:** `%LOCALAPPDATA%\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\`
+   - **Moved your packages?** Look for `InstalledPackagesPath` in `UserCfg.opt`, one level above `Packages`.
+3. In both `Community` and `Community2024`, delete these if you have them:
+   - `sr22t-custom-avionics` and `sr22t-custom-aircraft` (older versions of this add-on)
+   - `wtg1000-nxi-enhancements` and `g1000-nxi-mod-e` (NXi Authentic), which change the same avionics
+4. Unzip the download and copy the one folder `sr22t-custom` into **`Community2024`**. Create `Community2024` next to `Community` if it isn't there.
+5. Check that `manifest.json` sits directly inside `Community2024\sr22t-custom`.
+6. Start the simulator and choose the aircraft **SR22T G6 Custom**.
+
+Use `Community2024`, not `Community`. The older folder is for add-ons that also run in MSFS 2020.
+
+The avionics should also load in the stock SR22T. The ground handling and recorded voices are only in the custom aircraft.
+
+**Paint jobs:** keep your liveries where they are. Those made for the MSFS 2024 SR22T should also be selectable on the custom aircraft. Older ones made for MSFS 2020 may show only as their own aircraft, without the custom ground handling and voices.
+
+**Uninstall:** delete the `sr22t-custom` folder. No simulator files are changed.
+
+## Set up your controls
+
+In Settings, Controls, choose your device and search for these names:
+
+| Control | Bind to |
+|---|---|
+| Left and right toe brakes (needed to steer) | LEFT BRAKE AXIS and RIGHT BRAKE AXIS |
+| TO/GA button | AUTO THROTTLE TO GA |
+| Autopilot disconnect | AUTOPILOT OFF |
+| Trim switch | ELEVATOR TRIM UP and ELEVATOR TRIM DOWN |
+
+**Cockpit hardware such as RealSimGear:** before your first start, open Engine, Breakers, Hardware on the MFD. Move each switch and check that the page shows the right position.
+
+- **Fuel pump:** the page should say OFF, BOOST or HIGH BOOST/PRIME to match your switch.
+- **Magnetos:** turn slowly from BOTH through L to R and back. If the page shows the wrong magneto or OFF, press **Mag Fix**.
+- **Pop Out Panel Manager:** you may need a new profile, because this is a separate aircraft.
+
+## Your first start
+
+1. Mixture full rich, power lever open about 1/4 inch.
+2. **Cold engine:** hold PRIME for 2 seconds, or up to 15 at 20 °F. **Warm engine:** no prime.
+3. Start.
+
+With no prime, a cold engine won't fire for about 12 seconds of cranking. Too much prime floods it. To clear it: mixture lean, power lever fully open, crank, then mixture up as it fires. The simulator's automatic start skips all this.
+
+## All features
+
+**From** shows whose work it is: **S** slavadon, **W** wazooda, **N** new in this package.
+
+### Engine and fuel
+
+| Feature | What it does | From |
+|---|---|---|
+| TIT and EGT | The stock airplane never calculates TIT. Now about 1,315 °F at full power and 1,715 °F at 30.2 in. and 19.3 GPH, matching readings published by Cirrus. The cyan target sits 50 to 75 °F below peak | N |
+| Cylinder bar colors | On the engine page and the strip beside the map: CHT white below 240 °F, green to 420, yellow to 460, red above. TIT red above 1,750 °F. Stock bars are always green | N |
+| Detonation limit | Starts at the 460 °F red line. Stock starts at 410 °F, below the yellow arc | N |
+| Fuel pump | BOOST adds about 1 GPH and HIGH BOOST/PRIME about 4. HIGH works only below 500 RPM, or at 24 in. and above from 10,000 ft up; otherwise you get BOOST | N |
+| Fuel vapor | Hot and high with the pump off, fuel flow can surge and drop. Use BOOST, or HIGH BOOST above 18,000 ft | N |
+| Priming and flooding | See [Your first start](#your-first-start) | N |
+| Fuel Management page | Engine, Fuel: tank levels, tank in use, time on tank, imbalance and fuel at destination. Tank Timer restarts the clock; Sync sets the totalizer to the tanks | N |
+| Fuel range ring | Map page, MENU, Fuel Range: Off, 30, 45 or 60 minutes of reserve | N |
+
+### Ice protection, oxygen and brakes
+
+| Feature | What it does | From |
+|---|---|---|
+| Alternator and battery amps | ALT 2 carries pitot heat, nav lights, strobes, pump and most avionics. ALT 1 carries the landing light, main bus 3 and battery charging. Each takes over, or not, as the flight manual describes. The manual gives no load figures, so the amps are estimates; edit SR22T_LOADS in the source to match your airplane | N |
+| Bus volts | M1 about 28.0, M2 about 28.8 and ESS about 28.1, as the two alternators are regulated in the flight manual. Stock shows 28.3 on all three | N |
+| TKS fluid | The airplane can load with empty TKS tanks. On the ground, press Engine, Anti-Ice, Fill TKS for 8 gallons, or set TKS Fluid on the Weight and Balance page (Engine, Fuel-W&B, W&B) | N |
+| TKS modes | NORM 30 seconds on, 90 off (2 h 30 min on full tanks). HIGH continuous (1 h 15 min). MAX 2 minutes, then back to your mode | N |
+| Backup pump | Engine, Anti-Ice, Bkup Pump. Hardware can set `L:SR22T_TKS_PUMP_BKUP` to 1 or 0 | N |
+| TKS tanks | Left, Auto and Right choose the tank used and counted. Auto shuts the lower tank above 0.25 gal difference | N |
+| TKS power | Pumps stop without electrical power, fluid, or their breaker | N |
+| Oxygen | Engine, Oxygen turns the system on, for the oxygen alerts | N |
+| Brake temperature | Estimated from pedal use and speed. Riding the brakes on a long taxi sets off the caution | N |
+
+### Ground handling (custom aircraft only)
+
+| Feature | What it does | From |
+|---|---|---|
+| Free-castering nosewheel | Casters 85° each side. Steer with the left and right brakes; the rudder pedals no longer turn it | W |
+| Softer toe brakes | Strength 0.30, stock 0.50, for smoother steering | W |
+| Lower idle | Aims for the POH's 600 to 750 RPM. To adjust, see [Settings](#settings) | W, N |
+
+Weights, engine power, propeller and aerodynamics are the stock SR22T's.
+
+### Autopilot
+
+| Feature | What it does | From |
+|---|---|---|
+| TO/GA | The autopilot stays on in a go-around. Be ready to fly by hand the first time | N |
+| LVL | Engages the autopilot, levels both axes and clears armed modes. Won't engage during a stall warning | N |
+| Underspeed protection | In VS, VNAV, PIT and FLC it holds MINSPD. In ALT, GS, GP and TO/GA it levels the wings and gives up altitude for airspeed at the stall warning until you add power | N |
+| Overspeed protection | Raises the nose at 185 KIAS or Mach .42 | N |
+| MINSPD | Flashes at 80 KIAS clean, 76 at 50% flaps, 70 at 100% (85 and 81 with ice protection on) | N |
+| ESP | AUX, System Setup, ESP. Autopilot off, it pushes back past 45° bank, 17.5° up, 15.5° down, 200 KIAS or at the stall warning. Off below 150 ft AGL. Starts off and remembers your choice | N |
+| Automatic LVL | Engages if ESP has worked for 20 of the last 40 seconds | N |
+| Hypoxia check | Autopilot on above 14,900 ft with no key pressed: ARE YOU ALERT?, then an alert, then a descent to 14,000 and 12,500 ft. Any softkey or knob resets it before the descent. It does not look at terrain | N |
+| Disconnect colors | AP flashes yellow for 5 seconds if you did it, red and white until you press disconnect if the system did | W |
+| Trim disconnect | Electric trim disconnects the autopilot | W |
+| VNAV descent | As in the Perspective+ guide, page 441: in ALT, press VNV once or turn ALT SEL within 5 minutes of TOD, or the airplane stays level. VPTH flashes in the last minute until you do. Earlier than 5 minutes, or a second time, VNV turns VPTH off. There is no descent path before a hold; it starts after it | N |
+| GPS to localizer switching | Automatic, with reliable glideslope capture | S |
+| Altitude knob on approach | Stops at step-down altitudes and your minimums | S |
+| Capture and steering fixes | No capture while flying away from the altitude; VNAV and GPS steering drop out cleanly when guidance is lost | S |
+
+### Terrain and runway
+
+| Feature | What it does | From |
+|---|---|---|
+| TAWS-B | PULL UP, sink rate, don't sink, too low terrain, five hundred. Map group, TAWS-B page, with Inhibit and self-test | W |
+| Look-ahead terrain and obstacles | Needs the Companion app. Without it you see TERRAIN AHEAD N/A | W |
+| Obstacles | Towers 200 ft and higher on the maps and synthetic vision, United States only | W |
+| SurfaceWatch | Runway, taxiway and distance remaining on the PFD; taxiway takeoff, wrong runway and short runway alerts. Setup is in the FPL page group | W |
+| SafeTaxi | Taxiways and hold lines at 1.5 NM and closer. 50 airports included, mostly California, plus KLAS, KHND, KORD and KPWK | W |
+| Glide range ring | Map page, MENU, Glide Range. A still-air circle; with the Companion app it follows the terrain | N, W |
+| LOW ALT | Shows 164 ft below the final approach fix altitude, only when TAWS isn't working | N |
+| Stabilized approach | Fixes stock alerts that showed on the ground, stuck on, or hid each other | N |
+
+### Flight planning
+
+| Feature | What it does | From |
+|---|---|---|
+| Wide flight plan | FPL page, View: adds fuel remaining, time, ETA and bearing, cumulative or leg by leg | S |
+| Waypoint list | Turn the small FMS knob left on a waypoint field: Flight Plan, Nearest, Recent and User tabs | S |
+| Flight plan catalog | Saves plans with their procedures; activate or invert them | S |
+| User waypoints | Create, edit and delete; shared by both displays | S |
+| Search by name or city | Finds airports without the identifier | S |
+| Along-track offset | Creates a waypoint before or after a fix | S |
+| Hold at present position | Also holds at the first waypoint | S |
+| ACT Leg softkey | Activates the selected leg | S |
+| Closest point of flight plan | Creates a waypoint abeam your position | S |
+| Direct-To | Straight line from present position. Altitude and offset can be entered on the page | W, S |
+| Activate Missed Approach | Works past the final approach fix | W |
+| Loading an approach | Works with an empty flight plan, and without losing a hold you are flying | W, S |
+| Typed minimums | Minimums entered on a keypad now arm the alert | W |
+| Temperature compensation | Cold-weather altitudes. Not yet checked against the Garmin guide | S |
+| ForeFlight route transfer | Needs the Companion app. A shared plan pops up on the MFD to preview and activate. Load procedures yourself | W |
+
+### Maps and MFD pages
+
+| Feature | What it does | From |
+|---|---|---|
+| Vertical Situation Display | Map Opt, Inset, VSD. Side view of the route; Auto, FPL and TRK modes. No terrain yet | N |
+| Circuit Breakers page | Engine, Breakers. Push the FMS knob, turn to select, ENT pulls or resets. Grey ones have no circuit in the simulator; red text means the simulator didn't confirm | N |
+| Hardware Check page | Engine, Breakers, Hardware. Shows what your switches send, the fuel pump position, brake travel and the RPM drop on each magneto | N |
+| Mag Fix | On the same page. The simulator treats left and right magneto as toggles, so some rotary switches stop the engine. With the fix on, L and R mean run on that magneto. Leave it off if you turn the key with the mouse | N |
+| Map pointer | Snaps to features; info, Direct-To, load and measure | S |
+| Airport and Nearest pages | Softkeys for airport, runway, frequency, approach, departure and arrival; nearest frequencies and user waypoints | S |
+| GPS Status page | Satellites and RAIM prediction. The satellite data is invented | S |
+| System Status page | Unit health and database dates. Serial numbers are invented | S |
+
+### PFD, radios and voices
+
+| Feature | What it does | From |
+|---|---|---|
+| Center names | The simulator leaves many Center frequencies unnamed. The FAA's list now fills in the name, such as SEATTLE CENTER, within 250 NM of the transmitter. United States only | N |
+| Active COM in green | Station name and type in a box below the frequency | S |
+| 121.5 | Hold the COM swap key for 2 seconds | S |
+| Navigation signals | No false centered needle, old station name or frozen glideslope when out of range | S |
+| CDI at startup | Comes up on GPS when you load on the ground. Stock starts on NAV 1 | N |
+| Status messages | Turns, hold entry type, arriving at waypoint, TOD within 1 minute | W |
+| Barometer and arrival reminders | At 18,000 ft and within 1 NM of the destination | S |
+| Altitude alerts | Re-arm after takeoff and work when hand-flying | S |
+| Voices (custom aircraft only) | Airspeed, engaging autopilot, minimums, vertical track, altitude, terrain, runway and stabilized approach | W |
+
+## Alerts
+
+These are new, or corrected to match the POH.
+
+| Alert | When |
+|---|---|
+| STALL | About 5 knots before the stall. Stock shows it at the stall |
+| MINSPD, MAXSPD, UNDERSPEED PROTECT ACTIVE | See Autopilot above |
+| OIL PRESS caution | 10 to 30 psi, only at or above 1,000 RPM |
+| FLAP OVERSPEED | Above 155 KIAS at 50%, 115 at 100%, for 5 seconds |
+| FUEL FLOW | Above 41 GPH |
+| OXYGEN RQD | Caution after 30 minutes above 12,500 ft; warning above 14,000 ft |
+| OXYGEN LEFT ON | Oxygen still on after shutdown |
+| BRAKE TEMP | Caution from 270 °F, warning above 293 °F |
+| ANTI ICE QTY | Below 1.0 and 0.5 gal usable, or more than 1 gal difference between tanks |
+| ANTI ICE FLOW | Pumps running but no fluid reaching the wing |
+| ANTI ICE SPEED | Below 95 or above 177 KIAS, or above 204 KTAS |
+
+## Settings
+
+Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad. The list near the top has one line per feature. Change `true` to `false`, or the other way round, and add or remove one space on that line so the file stays the same length. The simulator checks the size.
+
+| Setting | Controls |
+|---|---|
+| `goAroundKeepsAutopilot` | TO/GA leaves the autopilot on |
+| `lvlKeyEngagesAutopilot` | LVL engages the autopilot |
+| `stabilizedApproachFix` | Stabilized approach corrections |
+| `esp` | The ESP softkey |
+| `vnavDescentAcknowledge` | Confirming a VNAV descent within 5 minutes of TOD. Off: it starts by itself |
+| `sr20Features` | TAWS-B, SurfaceWatch, SafeTaxi, obstacles and iPad plans |
+| `tawsAlerts` | Simple terrain alerts, used only if `sr20Features` is off |
+| `sr20Fixes` | Direct-To, missed approach, status messages, typed minimums and disconnect colors |
+| `trimDisconnectsAutopilot` | Electric trim disconnecting the autopilot |
+| `minSpdAnnunciation`, `underspeedProtection`, `overspeedProtection` | Speed protection |
+| `hypoxiaRecognition` | The hypoxia check |
+| `mapOverlays` | Vertical display, fuel ring and glide ring |
+| `systemPages`, `hardwarePage` | Breaker and fuel pages; hardware page |
+| `lowAltAnnunciation` | LOW ALT |
+| `alertCorrections` | The corrected stock alerts |
+| `oxygenAlerts`, `brakeTempAlerts` | Those alerts |
+| `engineTemps`, `cylinderColors` | TIT and EGT; bar colors |
+| `fuelPumpModel`, `primeRequired` | The fuel pump; needing PRIME for a cold start |
+| `tksModel` | The detailed TKS model |
+| `mfdDisplayBackup` | Full PFD on the MFD. Off, because it isn't verified on the SR22T |
+
+**Idle speed:** in `Community2024\sr22t-custom\SimObjects\Airplanes\asobo_sr22\presets\microsoft\sr22t_custom\config\engines.cfg`, edit the first value in `manifold_efficiency_table`, now 0.47. Lower it by 0.02 if idle is too fast, raise it by 0.02 if the engine runs rough. Keep the same number of digits and restart the simulator.
+
+## Optional: Companion app
+
+wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/releases) includes a Companion app that adds look-ahead terrain alerts, the terrain glide ring, more airport maps and ForeFlight route transfer. Install his SR20 aircraft with it, because its airport maps need that folder, and start the Companion before the simulator. It is his program, unchanged, and calls everything SR20.
+
+## Known limits
+
+- **Estimates, not published figures:** ESP forces, fuel pump flow, vapor, flooding time, brake heating, idle setting, the extra stall margin with ice protection on, and engine temperatures between the published points.
+- **TKS:** based on the SR22 supplement, because the SR22T's own was not available. Which breaker feeds which pump is an assumption.
+- **ESP:** holding the disconnect button to interrupt it isn't modeled. Once switched on, your controls pass through the avionics until you reload the flight.
+- **Avionics failures:** slavadon's failure engine is included, but there is no panel here to trigger failures.
+- **Glide ring:** assumes no wind and, without the Companion app, flat ground below you.
+
+`CHANGES.md` has the technical detail and `GAPS.md` lists what the real airplane has that this doesn't. Both are in the source folder.
+
+## Credits and license
+
+This package is built on other people's work:
+
+- **[msfs-g1000nxi-enhancements](https://github.com/slavadon/msfs-g1000nxi-enhancements)** 2.2.12 by slavadon and contributors, MIT license
+- **[SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod)** 1.0.1 by wazooda, CC BY-NC 4.0
+- Taxiway names © OpenStreetMap contributors, ODbL. Obstacles: FAA Digital Obstacle File. Center frequencies: FAA NASR subscription, December 24, 2026 cycle
+
+References: Cirrus SR22T POH 13772-007 Reissue A, GFC 700 supplement 13772-135, SR22 TKS supplement 13772-150, Cirrus SR22T Engine Operations briefing, Garmin Perspective+ Pilot's Guide 190-02183-01 Rev. A.
+
+You may share and change this package for free under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Keep these credits and never sell it.
+
+Not affiliated with or endorsed by Cirrus Aircraft, Garmin, RealSimGear, ForeFlight, Microsoft, Asobo or the authors above.

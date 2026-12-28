@@ -1,0 +1,43 @@
+import {boot} from './boot3.mjs'; import {wait} from './lib.mjs'; import assert from 'assert'; import fs from 'fs';
+// Simulated electrical system: which circuits hang on which bus, with one breaker per connection.
+const conn={1:[3,4,5,7,8,9,10,11,12,44,45,46,29,42,30,33],2:[15,13,14,17,18,19,20,21,43,37,40],3:[27,41,28,38,39],4:[25,26,34,36]};const pulled=new Set();let look=0,rogue=0,keys=[],dead=new Set([44]);
+const altc={1:[1,2]},batc={3:[2]};
+const pre=e=>{const G=e.w.SimVar.GetSimVarValue,S=e.w.SimVar.SetSimVarValue;
+ e.w.SimVar.GetSimVarValue=(n,u)=>{let m;if(n==='BUS LOOKUP INDEX')return look;
+  if(m=/^(CIRCUIT|ALTERNATOR|BATTERY) CONNECTION ON:(\d+)/.exec(n))return ({CIRCUIT:conn,ALTERNATOR:altc,BATTERY:batc}[m[1]][look]||[]).includes(+m[2])?1:0;
+  if(m=/^(CIRCUIT|ALTERNATOR|BATTERY) BREAKER PULLED:(\d+)/.exec(n))return pulled.has(m[1]+look+':'+m[2])?1:0;return G(n,u)};
+ e.w.SimVar.SetSimVarValue=(n,u,v)=>{if(n==='BUS LOOKUP INDEX'){look=v;if(++rogue%5===0)setTimeout(()=>{look=1},0);return new Promise(r=>setTimeout(r,1))}return S(n,u,v)};
+ e.w.msfssdk.KeyEventManager.getManager=()=>Promise.resolve({interceptKey(){},triggerKey:(k,b,x,y)=>{keys.push([k,x,y]);if(dead.has(y))return Promise.resolve();const t={ELECTRICAL_CIRCUIT_BREAKER_TOGGLE:'CIRCUIT',ELECTRICAL_ALTERNATOR_BREAKER_TOGGLE:'ALTERNATOR',ELECTRICAL_BATTERY_BREAKER_TOGGLE:'BATTERY'}[k];if(t){const id=t+x+':'+y;setTimeout(()=>pulled.has(id)?pulled.delete(id):pulled.add(id),120)}return Promise.resolve()}})};
+const B=await boot(true,pre);const {e,sk,views,g,sdk}=B;const S=e.sim,E=g.FmsHEvent,pub=e.bus.getPublisher();
+assert.deepEqual(e.errs,[]);
+const vs=e.ps.binder.viewService;const opened=[];vs.open=k=>{opened.push(k)};vs.clearPageHistory=()=>{};
+const mount=k=>{const v=views[k]();const d=e.w.document.createElement('div');e.w.document.body.append(d);sdk.FSComponent.render(v,d);v.instance.onViewOpened();return [v.instance,d]};
+const em=sk.getMenu('engine-menu');assert.equal(em.getItem(7).label.get(),'Fuel');assert.equal(em.getItem(8).label.get(),'Breakers');em.getItem(7).handler();em.getItem(8).handler();assert.deepEqual(opened,['Sr22tFuelMgmtPage','Sr22tBreakerPage']);
+const [bp,bd]=mount('Sr22tBreakerPage');
+const all=[...bd.querySelectorAll('.sr22t-cb')];assert.equal(all.length,50);
+const txt=()=>bd.querySelector('.sr22t-foot b').textContent;const idx=n=>all.findIndex(x=>x.textContent.replace(/^[\d.]+(?=[A-Z])/,'').replace(/^512V/,'12V')===n);
+const busy=async()=>{for(let i=0;i<200;i++){await wait(50);if(!bd.querySelector('.busy'))return}throw Error('stuck')};
+bp.processHEvent(E.UPPER_PUSH);const go=n=>{bp.sel=[...bd.querySelectorAll('.sr22t-cb')].findIndex(x=>x.lastChild.textContent===n);assert(bp.sel>=0,n);bp.draw()};
+bp.sel=0;bp.processHEvent(E.UPPER_INC);bp.processHEvent(E.UPPER_INC);assert.equal(bp.sel,2);bp.processHEvent(E.LOWER_INC);assert(bd.querySelector('.sel'));bp.processHEvent(E.LOWER_DEC);
+const has=(...x)=>x.every(k=>pulled.has(k)),none=()=>pulled.size===0;
+go('COM 1');bp.processHEvent(E.ENT);await busy();assert(has('CIRCUIT3:28')&&pulled.size===1);assert.equal(txt(),'COM 1 pulled');bp.processHEvent(E.ENT);await busy();assert(none());
+go('PFD A');bp.processHEvent(E.ENT);await busy();assert(none(),'one feed of two leaves the unit alive');assert(/PFD B still feeds/.test(txt()));go('PFD B');bp.processHEvent(E.ENT);await busy();assert(has('CIRCUIT3:39'));go('PFD A');bp.processHEvent(E.ENT);await busy();assert(none());go('PFD B');bp.processHEvent(E.ENT);await busy();
+go('AVIONICS');bp.processHEvent(E.ENT);await busy();assert(has('CIRCUIT4:25','CIRCUIT4:26','CIRCUIT4:34','CIRCUIT4:36'));go('XPONDER');bp.processHEvent(E.ENT);await busy();go('AVIONICS');bp.processHEvent(E.ENT);await busy();assert(has('CIRCUIT4:25')&&pulled.size===1,'XPONDER stays out');go('XPONDER');bp.processHEvent(E.ENT);await busy();assert(none());
+go('MFD A');bp.processHEvent(E.ENT);await busy();go('MFD B');bp.processHEvent(E.ENT);assert(/would turn this page off/.test(txt()));await wait(200);assert(none());go('MFD A');bp.processHEvent(E.ENT);await busy();
+go('ALT 1');bp.processHEvent(E.ENT);await busy();assert(has('ALTERNATOR1:1'));go('BAT 2');bp.processHEvent(E.ENT);await busy();assert(has('BATTERY3:2'));
+go('LANDING LIGHTS');bp.processHEvent(E.ENT);await busy();assert(/did not confirm/.test(txt())&&bd.querySelector('.fail'),'an ignored breaker is reported');
+const n=keys.length;go('ROLL TRIM');bp.processHEvent(E.ENT);assert(/no circuit/.test(txt()));assert.equal(keys.length,n);
+const shot=bd.querySelector('.sr22t-page').outerHTML;
+sk.getMenu('sr22t-breakers').getItem(5).handler();for(let i=0;i<100&&(bd.querySelector('.busy')||pulled.size);i++)await wait(50);assert(none());
+console.log('PASS breakers: 50 positions, circuit confirmed by read-back, dual feeds, bus feeds, MFD lock-out, failures reported, reset all');
+// fuel
+let clock=Date.now();e.w.Date.now=()=>clock;const fp=views['Sr22tFuelMgmtPage'];const [f,fd]=mount('Sr22tFuelMgmtPage');const p0=clock;
+Object.assign(S,{'FUEL LEFT QUANTITY':38,'FUEL RIGHT QUANTITY':38,'L:WT1000_Fuel_GalRemaining':76,'L:WT1000_Fuel_GalBurned':16,'ENG FUEL FLOW GPH:1':17.5,'GROUND VELOCITY':200});pub.pub('lnavdata_destination_distance',300);
+const burn=(tank,sec)=>{for(let i=0;i<sec;i++){clock+=1000;const u=17.5/3600;S['FUEL '+tank+' QUANTITY']-=u;S['L:WT1000_Fuel_GalRemaining']-=u;pub.pub('simTime',clock-p0)}};
+const T=()=>fd.textContent.replace(/\s+/g,' ');burn('LEFT',1800);assert(/TankLEFT/.test(T())&&/Time on tank0:(29|30)/.test(T()),T());assert(/Imbalance \(max 10\)8.8 GAL/.test(T())&&/Switch to RIGHT/.test(T())&&/FUEL IMBALANCE(?! OVER)/.test(T()));
+const fshot=fd.querySelector('.sr22t-page').outerHTML;burn('LEFT',600);assert(/OVER 10 GAL/.test(T()));burn('RIGHT',300);assert(/TankRIGHT/.test(T())&&/Correcting: feeding from RIGHT/.test(T()));assert(/Fuel at destination(\d+\.\d) GAL/.test(T()));
+const want=S['L:WT1000_Fuel_GalRemaining']-300/200*17.5;assert(Math.abs(+/Fuel at destination(\d+\.\d) GAL/.exec(T())[1]-want)<.2);
+let adj;e.bus.getSubscriber().on('fuel_adjustment').handle(v=>adj=v);S['L:WT1000_Fuel_GalRemaining']=90;sk.getMenu('sr22t-fuel-mgmt').getItem(4).handler();assert(Math.abs(adj.amount-(S['FUEL LEFT QUANTITY']+S['FUEL RIGHT QUANTITY']))<.06&&adj.direction==='set');
+console.log('PASS fuel page: tank in use, timer, imbalance steps at 8 and 10, fuel at destination, sync');
+const style=[...e.w.document.head.querySelectorAll('style')].map(x=>x.textContent).join('\n');fs.writeFileSync('/tmp/pages.json',JSON.stringify({shot,fshot,style}));
+assert.deepEqual(e.errs,[]);process.exit(0)

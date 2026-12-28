@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Third sound-only attachment (AFCS sounds: autopilot disconnect tone, docs/plans/ap_disconnect.md): same mesh-less
+     helper form as sr20_taws_voices. Own GUID and unique node id. -->
+<ModelInfo guid="{33ff48eb-f0ef-4b97-8d58-81173dc99f99}" version="1.1">
+  <LODS>
+    <LOD minSize="0" ModelFile="sr20_afcs_sounds_lod0.gltf"/>
+  </LODS>
+</ModelInfo>

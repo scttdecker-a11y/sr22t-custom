@@ -1,0 +1,18 @@
+import fs from 'fs'; import path from 'path'; import {execFileSync} from 'child_process';
+const root=path.dirname(new URL(import.meta.url).pathname), pkg=path.join(root,'package','sr22t-custom-avionics');
+const js='html_ui/SR22TCustom/sr22t-custom.js', xml='html_ui/Plugins/sr22t-custom-avionics.xml';
+fs.rmSync(path.join(root,'package'),{recursive:true,force:true});
+for(const f of [js,xml])fs.mkdirSync(path.dirname(path.join(pkg,f)),{recursive:true});
+const src=path.join(root,'src'); const code=fs.readdirSync(src).filter(f=>f.endsWith('.js')).sort().map(f=>fs.readFileSync(path.join(src,f),'utf8').replace(/\r\n/g,'\n')).join('\n');
+fs.writeFileSync(path.join(pkg,js),code);
+fs.writeFileSync(path.join(pkg,xml),`<Plugins>\n${['AS1000_MFD','AS1000_PFD','AS1000v2_MFD','AS1000v2_PFD'].map(t=>`  <Plugin target="${t}">coui://${js}</Plugin>`).join('\n')}\n</Plugins>\n`);
+fs.copyFileSync(path.join(root,'licenses/LICENSE-msfs-g1000nxi-enhancements.txt'),path.join(pkg,'LICENSE.txt'));
+fs.copyFileSync(path.join(root,'licenses/NOTICE-SR20-Realism-Mod.txt'),path.join(pkg,'NOTICE-SR20-Realism-Mod.txt'));
+for(const d of ['airports','obstacles'])fs.cpSync(path.join(root,'assets',d),path.join(pkg,'html_ui/SR22TCustom',d),{recursive:true});
+const walk=(d,b='')=>fs.readdirSync(path.join(d,b),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d,b+e.name+'/'):[b+e.name]);
+execFileSync('node',['--check',path.join(pkg,js)]);
+const files=walk(pkg).filter(f=>f!=='layout.json'&&f!=='manifest.json').sort(); const content=files.map(p=>{const s=fs.statSync(path.join(pkg,p));return{path:p,size:s.size,date:Number(BigInt(Math.floor(s.mtimeMs))*10000n+116444736000000000n)}});
+const layout=JSON.stringify({content},null,2)+'\n'; fs.writeFileSync(path.join(pkg,'layout.json'),layout);
+const total=content.reduce((a,c)=>a+c.size,0)+Buffer.byteLength(layout);
+fs.writeFileSync(path.join(pkg,'manifest.json'),JSON.stringify({dependencies:[],content_type:'MISC',title:'SR22T Custom Avionics',manufacturer:'',creator:'Private build; includes msfs-g1000nxi-enhancements by slavadon (MIT) and parts of SR20 Realism Mod by wazooda (CC BY-NC 4.0)',package_version:'0.5.10',minimum_game_version:'1.0.0',release_notes:{neutral:{LastUpdate:'0.5.10 TIT, fuel pump and TKS models, corrected alerts, oxygen and brake alerts, autopilot disconnect colours, Direct-To and missed approach fixes',OlderHistory:''}},package_order_hint:'NONE',total_package_size:String(total).padStart(20,'0')},null,2)+'\n');
+console.log('built',content.length,'files',total,'bytes');
