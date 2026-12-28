@@ -1,3 +1,6 @@
+# 0.5.12
+- TERRAIN AHEAD N/A clears itself after two minutes when the Companion app isn't installed. Readme: how to install the Companion.
+
 # 0.5.11
 - Initial Usable Fuel page: opens on the present fuel instead of an old unsaved entry, ENT brings up the Weight and Balance softkeys,
   tank contents shown, Load Tanks softkey (module 38).

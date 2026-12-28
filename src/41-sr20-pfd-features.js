@@ -1663,8 +1663,11 @@
          */
         static registerObstacleAdvisory(bus, host) {
             new msfsSdk.CasRegistrationManager(bus).register({ uuid: 'sr22t-taws-noahead', message: 'TERRAIN AHEAD N/A' });
-            msfsSdk.CasAlertTransporter.create(bus, 'sr22t-taws-noahead', msfsSdk.AnnunciationType.Advisory).bindStateUpdate(() =>
-                !host.flta.sr22tSeen && !host.flta.state.grace && host.taws.operatingMode.get() === msfsGarminsdk.TerrainSystemOperatingMode.Operating);
+            msfsSdk.CasAlertTransporter.create(bus, 'sr22t-taws-noahead', msfsSdk.AnnunciationType.Advisory).bindStateUpdate(() => {
+                const missing = !host.flta.sr22tSeen && !host.flta.state.grace && host.taws.operatingMode.get() === msfsGarminsdk.TerrainSystemOperatingMode.Operating;
+                if (missing && !host.sr22tToldAt) { host.sr22tToldAt = Date.now(); }
+                return missing && Date.now() - host.sr22tToldAt < 120000;   // told once, then it clears itself
+            });
             new msfsSdk.CasRegistrationManager(bus).register({ uuid: 'sr20-taws-obst-na', message: 'TAWS OBSTACLE N/A' });
             msfsSdk.CasAlertTransporter.create(bus, 'sr20-taws-obst-na', msfsSdk.AnnunciationType.Advisory).bindStateUpdate(() =>
                 !!host.flta.state.obsNa && host.taws.operatingMode.get() === msfsGarminsdk.TerrainSystemOperatingMode.Operating);

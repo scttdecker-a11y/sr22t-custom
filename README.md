@@ -2,7 +2,7 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.5.11, early test version.** It passes automated tests against the simulator's avionics code but has not been flown yet. Expect things to fix.
+**Status: 0.5.12, early test version.** It passes automated tests against the simulator's avionics code but has not been flown yet. Expect things to fix.
 
 **For flight simulation only.** Do not use it for real-world flight, navigation or training credit.
 
@@ -226,6 +226,18 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 **Idle speed:** in `Community2024\sr22t-custom\SimObjects\Airplanes\asobo_sr22\presets\microsoft\sr22t_custom\config\engines.cfg`, edit the first value in `manifold_efficiency_table`, now 0.47. Lower it by 0.02 if idle is too fast, raise it by 0.02 if the engine runs rough. Keep the same number of digits and restart the simulator.
 
 ## Optional: Companion app
+
+**You don't need it.** Without it, the PFD shows TERRAIN AHEAD N/A for two minutes after the avionics start, then clears. That only means the look-ahead part of TAWS is off. The other TAWS alerts still work.
+
+**To install it:**
+
+1. Close the simulator.
+2. Download **SR20RealismMod-Setup** from the [SR20 Realism Mod releases](https://github.com/wazooda/SR20-Realism-Mod/releases) and run it. It isn't signed, so Windows may warn you: More info, then Run anyway.
+3. Keep the aircraft and **SR20 Companion** ticked. Untick **RealSimGear yoke feel** unless you own that yoke.
+4. Check that it found your `Community2024` folder, and keep **Start with Windows** on.
+5. If Windows asks about network access, allow Private networks only.
+6. Look for the round aircraft icon by the clock. A green dot means it is working.
+7. Start the simulator and fly **SR22T G6 Custom** as usual. The first flight in a new area downloads its terrain, which can take a minute or two.
 
 wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/releases) includes a Companion app that adds look-ahead terrain alerts, the terrain glide ring, more airport maps and ForeFlight route transfer. Install his SR20 aircraft with it, because its airport maps need that folder, and start the Companion before the simulator. It is his program, unchanged, and calls everything SR20.
 
