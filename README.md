@@ -4,9 +4,11 @@ Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes th
 
 **Status: 0.8.0, early test version.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.5.3; nothing added since then, including the electrical and oxygen systems, has been flown. Expect things to fix.
 
+**Tested with:** a RealSimGear Cirrus Perspective panel, a Thrustmaster yoke and pedals, and a Logitech G Saitek Pro Flight Throttle Quadrant. Other hardware, or a mouse and keyboard, should work but hasn't been tried.
+
 **For flight simulation only.** Do not use it for real-world flight, navigation or training credit.
 
-**Contents:** [Install](#install) · [Controls](#set-up-your-controls) · [First start](#your-first-start) · [Fuel between flights](#fuel-tks-and-oxygen-between-flights) · [All features](#all-features) · [Alerts](#alerts) · [Settings](#settings) · [Companion app](#optional-companion-app) · [Limits](#known-limits) · [Contributors](#contributors) · [Credits](#credits-and-license)
+**Contents:** [Install](#install) · [Controls](#set-up-your-controls) · [First start](#your-first-start) · [Fuel between flights](#fuel-tks-and-oxygen-between-flights) · [All features](#all-features) · [Alerts](#alerts) · [Settings](#settings) · [Companion app](#optional-companion-app) · [Limits](#known-limits) · [Report a problem](#reporting-a-problem) · [Contributors](#contributors) · [Credits](#credits-and-license)
 
 ## Install
 
@@ -289,6 +291,17 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 - **Glide ring:** assumes no wind and, without the Companion app, flat ground below you.
 
 `CHANGES.md` has the technical detail and `GAPS.md` lists what the real airplane has that this doesn't. Both are in the source folder.
+
+## Reporting a problem
+
+Open an issue on this project's GitHub page and include:
+
+- The version, such as 0.8.0
+- Your hardware: yoke, throttle, pedals and any panel, or mouse and keyboard
+- What you did, what you expected and what happened
+- A screenshot. For switch or magneto problems, open Engine, Breakers, Hardware first and include that page
+
+Please don't report problems with this package to slavadon or wazooda.
 
 ## Contributors
 
