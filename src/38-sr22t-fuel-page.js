@@ -6,13 +6,20 @@
 
     function readTanks() { return [simNum('FUEL TANK LEFT MAIN QUANTITY', 'gallons'), simNum('FUEL TANK RIGHT MAIN QUANTITY', 'gallons')]; }
 
-    /** Puts the entered fuel in the tanks, half each side. Parked with the engine stopped only. Returns a message. */
+    /** Fuel for each side. Adding fuel never drains a side; the emptier one is filled first. A lower total goes half each side. */
+    function splitFuel(total, q) {
+        const t = Math.min(Math.max(total, 0), FUEL_TANK_GAL * 2), half = t / 2;
+        if (t <= q[0] + q[1]) return [half, half];
+        return q[0] > half ? [q[0], t - q[0]] : q[1] > half ? [t - q[1], q[1]] : [half, half];
+    }
+
+    /** Puts the entered fuel in the tanks. Parked with the engine stopped only. Returns a message. */
     function loadTanks(gallons) {
         if (!(simNum('SIM ON GROUND', 'bool') > 0) || simNum('GENERAL ENG COMBUSTION:1', 'bool') > 0 || simNum('GROUND VELOCITY', 'knots') > 1) return 'Load Tanks: park and stop the engine first';
-        const each = Math.min(Math.max(gallons / 2, 0), FUEL_TANK_GAL);
-        SimVar.SetSimVarValue('FUEL TANK LEFT MAIN QUANTITY', 'gallons', each);
-        SimVar.SetSimVarValue('FUEL TANK RIGHT MAIN QUANTITY', 'gallons', each);
-        return 'Loading ' + Math.round(each * 2) + ' gallons';
+        const each = splitFuel(gallons, readTanks());
+        SimVar.SetSimVarValue('FUEL TANK LEFT MAIN QUANTITY', 'gallons', each[0]);
+        SimVar.SetSimVarValue('FUEL TANK RIGHT MAIN QUANTITY', 'gallons', each[1]);
+        return 'Loading ' + Math.round(each[0] + each[1]) + ' gallons';
     }
 
     let fuelEntryPage = null;

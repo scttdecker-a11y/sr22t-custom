@@ -37,6 +37,7 @@
         tksModel: true,                 // pump cycles, backup pump, tank valves and alerts
         electricalBuses: true,          // a dead bus really switches its equipment off; false: only pulled breakers do
         oxygenModel: true,              // oxygen use, bottle pressure, the Oxygen page and OXYGEN QTY
+        keepFluids: true,               // fuel and TKS carry over from the last flight when loaded parked, engine stopped
         electricalModel: true,          // alternator and battery amps follow the airplane's buses and switches
         cdiStartsOnGps: true,           // CDI comes up on GPS when a flight loads on the ground
         centerNames: true,              // names US Center frequencies the simulator leaves blank

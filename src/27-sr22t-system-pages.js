@@ -192,7 +192,7 @@
                     box('Current tank', line('Tank', tanks.tank ? (tanks.tank === 'L' ? 'LEFT' : 'RIGHT') : '____') + line('Time on tank', tanks.tank ? hm(tanks.seconds / 3600) : '__:__') + line('Used from tank', tanks.tank ? tanks.used.toFixed(1) + ' GAL' : '__._ GAL')) +
                     box('Totalizer', line('Flow', gph.toFixed(1) + ' GPH') + line('Used', used.toFixed(1) + ' GAL') + line('Remaining', rem.toFixed(1) + ' GAL', band(rem)) + line('Time remaining', hm(gph > 1 ? rem / gph : NaN)) +
                         line('Range', gph > 1 && gs > 30 ? Math.round(rem / gph * gs) + ' NM' : '____ NM') + line('Fuel at destination', isFinite(atDest) && gph > 1 ? atDest.toFixed(1) + ' GAL' : '__._ GAL', isFinite(atDest) && gph > 1 ? band(atDest) : '')) +
-                    '<div class="sr22t-adv">' + (adv ? '<div class="' + adv.level + '">' + adv.text + '</div><div>' + adv.action + '</div>' : Math.abs(gap) > 3 ? '<div class="amber">Totalizer and tanks differ by ' + Math.abs(gap).toFixed(1) + ' GAL</div><div>Sync sets the totalizer to the tanks</div>' : '') + '</div></div></div>';
+                    '<div class="sr22t-adv">' + (adv ? '<div class="' + adv.level + '">' + adv.text + '</div><div>' + adv.action + '</div>' : fluids && fluids.note ? '<div>' + fluids.note + '</div>' + (fluids.canUndo() ? '<div>Sim Fuel goes back to the simulator\u2019s load</div>' : '') : Math.abs(gap) > 3 ? '<div class="amber">Totalizer and tanks differ by ' + Math.abs(gap).toFixed(1) + ' GAL</div><div>Sync sets the totalizer to the tanks</div>' : '') + '</div></div></div>';
             }
         }
 
@@ -215,6 +215,7 @@
         fuel.addItem(2, 'Tank Timer', function () { const q = tankQty(); tanks.restart(q[0], q[1]); });
         fuel.addItem(4, 'Sync', function () { const q = tankQty(); bus.getPublisher().pub('fuel_adjustment', { amount: Math.round((q[0] + q[1]) * 10) / 10, direction: 'set' }); });
         fuel.addItem(6, 'Init Fuel', function () { viewService.open('Sr22tFuelPage'); menuSystem.pushMenu('sr22t-fuel'); });
+        if (SR22T_CFG.keepFluids) fuel.addItem(8, 'Sim Fuel', function () { if (fluids) { fluids.undo(NaN); if (fuelPage) fuelPage.draw(); } }, undefined, true);
         fuel.addItem(10, 'Breakers', function () { viewService.open('Sr22tBreakerPage'); });
         menuSystem.addMenu('sr22t-fuel-mgmt', fuel);
         const em = menuSystem.getMenu('engine-menu');
@@ -233,6 +234,7 @@
         bus.getSubscriber().on('simTime').atFrequency(1).handle(function (t) {
             const q = tankQty();
             tanks.update(t, q[0], q[1]);
+            if (fluids && fuel.getItem(8)) fuel.getItem(8).disabled.set(!fluids.canUndo());
             if (panel.refresh) { try { panel.refresh(); } catch (e) {} }
             if (fuelPage && fuelPage.shown) { try { fuelPage.draw(); } catch (e) {} }
         });

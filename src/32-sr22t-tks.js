@@ -64,6 +64,13 @@
             return true;
         };
 
+        /** Puts back a saved amount in each tank. */
+        model.restore = function (left, right) {
+            model.left = Math.min(Math.max(left, 0), TKS.tankGal); model.right = Math.min(Math.max(right, 0), TKS.tankGal);
+            SimVar.SetSimVarValue('PAYLOAD STATION WEIGHT:7', 'pounds', (model.left + model.right + 0.5) * TKS.lbPerGal);
+            mismatch = -20;
+        };
+
         const attach = function () {
             calc = findStockObject('antiIceCalculator');
             if (!calc || typeof calc.setOperatingMode !== 'function' || !calc.tksSwitches) { calc = null; return; }
@@ -87,6 +94,7 @@
                 last = t;
                 // The simulator may still be loading the airplane. Writing an empty tank now would also erase the loaded fluid.
                 if (settle > 0) { settle--; fill(weightGal()); return; }
+                model.ready = true;
                 // Fluid added from the simulator's own weight page: accept it once it has stayed different.
                 mismatch = mismatch < 0 ? mismatch + 1 : Math.abs(weightGal() - model.left - model.right) > 0.087 ? mismatch + 1 : 0;
                 if (mismatch >= 6) {

@@ -1,3 +1,9 @@
+# 0.8.0
+- 44: fuel in each tank, TKS in each tank and the fuel computer carry over. Restored once, about 10 seconds after loading, only when
+  parked with the engine stopped. Written again if the simulator resets it, but not if the pilot has added fuel. Saved every 20
+  seconds and at shutdown. Sim Fuel softkey on the Fuel Management page undoes it.
+- 38: Load Tanks fills the emptier side first and no longer drains the fuller one when adding fuel.
+
 # 0.7.1
 - 39: O2D2 delivery has D10 (the default), D5 and N modes. D10 gives no oxygen below 10,000 ft and D5 none below 5,000 ft.
 

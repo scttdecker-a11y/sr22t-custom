@@ -2,11 +2,11 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.7.1, early test version.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.5.3; nothing added since then, including the electrical and oxygen systems, has been flown. Expect things to fix.
+**Status: 0.8.0, early test version.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.5.3; nothing added since then, including the electrical and oxygen systems, has been flown. Expect things to fix.
 
 **For flight simulation only.** Do not use it for real-world flight, navigation or training credit.
 
-**Contents:** [Install](#install) · [Controls](#set-up-your-controls) · [First start](#your-first-start) · [All features](#all-features) · [Alerts](#alerts) · [Settings](#settings) · [Companion app](#optional-companion-app) · [Limits](#known-limits) · [Credits](#credits-and-license)
+**Contents:** [Install](#install) · [Controls](#set-up-your-controls) · [First start](#your-first-start) · [Fuel between flights](#fuel-tks-and-oxygen-between-flights) · [All features](#all-features) · [Alerts](#alerts) · [Settings](#settings) · [Companion app](#optional-companion-app) · [Limits](#known-limits) · [Credits](#credits-and-license)
 
 ## Install
 
@@ -57,6 +57,23 @@ In Settings, Controls, choose your device and search for these names:
 
 With no prime, a cold engine won't fire for about 12 seconds of cranking. Too much prime floods it. To clear it: mixture lean, power lever fully open, crank, then mixture up as it fires. The simulator's automatic start skips all this.
 
+## Fuel, TKS and oxygen between flights
+
+What you had left comes back the next time you load the airplane **parked with the engine stopped**, a few seconds after the avionics start. This includes the fuel computer's number. If you start on the runway or in the air, you get the simulator's fuel and TKS instead. Oxygen always carries over.
+
+**To add fuel,** parked with the engine stopped:
+
+1. Engine, Fuel-W&B.
+2. Set the total you want on board with the FMS knob, or press Full (92 gal) or Tabs (60 gal).
+3. Press **Load Tanks**. Fuel goes in the emptier side first, and neither side is drained unless you ask for less than you have.
+4. Press ENT to give the fuel computer the same number. The Weight and Balance page opens.
+
+You can also change fuel on the simulator's own weight page. Then press Sync on the Fuel Management page to update the fuel computer.
+
+**To add TKS:** Engine, Anti-Ice, Fill TKS. **Oxygen:** Engine, Oxygen, Fill O2.
+
+**To undo it:** Engine, Fuel, **Sim Fuel** goes back to the fuel and TKS the simulator loaded. To turn the feature off, set `keepFluids` to false in [Settings](#settings).
+
 ## All features
 
 **From** shows whose work it is: **S** slavadon, **W** wazooda, **N** new in this package.
@@ -72,7 +89,8 @@ With no prime, a cold engine won't fire for about 12 seconds of cranking. Too mu
 | Fuel vapor | Hot and high with the pump off, fuel flow can surge and drop. Use BOOST, or HIGH BOOST above 18,000 ft | N |
 | Priming and flooding | See [Your first start](#your-first-start) | N |
 | Fuel Management page | Engine, Fuel: tank levels, tank in use, time on tank, imbalance and fuel at destination. Tank Timer restarts the clock; Sync sets the totalizer to the tanks | N |
-| Initial Usable Fuel page | Engine, Fuel-W&B. Sets the fuel computer, not the tanks, as in the airplane. It now opens on the present fuel, ENT brings up the right softkeys, and the tank contents show below. Load Tanks puts the entered amount in the tanks, parked with the engine stopped | N |
+| Initial Usable Fuel page | Engine, Fuel-W&B. Sets the fuel computer, not the tanks, as in the airplane. It now opens on the present fuel, ENT brings up the right softkeys, and the tank contents show below | N |
+| Adding fuel | See [Fuel, TKS and oxygen between flights](#fuel-tks-and-oxygen-between-flights) | N |
 | Fuel range ring | Map page, MENU, Fuel Range: Off, 30, 45 or 60 minutes of reserve | N |
 
 ### Ice protection, oxygen and brakes
@@ -235,6 +253,7 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 | `engineTemps`, `cylinderColors` | TIT and EGT; bar colors |
 | `fuelPumpModel`, `primeRequired` | The fuel pump; needing PRIME for a cold start |
 | `tksModel` | The detailed TKS model |
+| `keepFluids` | Fuel and TKS carrying over from the last flight |
 | `electricalModel` | The electrical system, its gauges and alerts |
 | `electricalBuses` | Equipment going off when its bus is dead. Off: only pulled breakers switch it off |
 | `mfdDisplayBackup` | Full PFD on the MFD. Off, because it isn't verified on the SR22T |
@@ -262,6 +281,7 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 - **Estimates, not published figures:** ESP forces, fuel pump flow, vapor, flooding time, brake heating, idle setting, the extra stall margin with ice protection on, and engine temperatures between the published points.
 - **Electrical loads:** the chart is from about 2014, so newer LED lights draw less than shown. High boost, starter current, the diode drop, battery run-down and how two-feed units share their load are estimates. Radio transmit current isn't modeled. The landing light has no breaker because the airplane puts it on a fuse.
 - **Electrical switching:** breakers for the A/C, fans, trims, outlet, traffic and engine instruments change the amps only; the simulator has no circuit for them. A breaker shown in red is one the simulator kept on.
+- **Fuel between flights:** there is one saved amount, whichever livery you fly. People and bags are not saved.
 - **Oxygen:** Mountain High publishes O2D2 use from 10,000 ft up; lower down, in D5 or N mode, it is an estimate. Flowmeter and PreciseFlow figures were read off charts. OXYGEN FAULT below 200 PSI is an estimate.
 - **TKS:** based on the SR22 supplement, because the SR22T's own was not available. Which breaker feeds which pump is an assumption.
 - **ESP:** holding the disconnect button to interrupt it isn't modeled. Once switched on, your controls pass through the avionics until you reload the flight.

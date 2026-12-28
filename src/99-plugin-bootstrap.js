@@ -79,6 +79,7 @@
             step('engine model', function () { installEngineModel(binder); });
             step('TKS', function () { installTksModel(binder); });
             step('oxygen', function () { installOxygenModel(binder); });
+            step('fuel and TKS carry over', function () { installFluidKeeper(binder); });
             step('electrical model', function () { installElectricalModel(binder); });
             step('electrical guard', function () { installElectricalGuard(binder); });
             step('CDI startup', function () { installCdiStartup(binder); });
