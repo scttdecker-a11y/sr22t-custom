@@ -2,7 +2,7 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.5.10, early test version.** It passes automated tests against the simulator's avionics code but has not been flown yet. Expect things to fix.
+**Status: 0.5.11, early test version.** It passes automated tests against the simulator's avionics code but has not been flown yet. Expect things to fix.
 
 **For flight simulation only.** Do not use it for real-world flight, navigation or training credit.
 
@@ -72,6 +72,7 @@ With no prime, a cold engine won't fire for about 12 seconds of cranking. Too mu
 | Fuel vapor | Hot and high with the pump off, fuel flow can surge and drop. Use BOOST, or HIGH BOOST above 18,000 ft | N |
 | Priming and flooding | See [Your first start](#your-first-start) | N |
 | Fuel Management page | Engine, Fuel: tank levels, tank in use, time on tank, imbalance and fuel at destination. Tank Timer restarts the clock; Sync sets the totalizer to the tanks | N |
+| Initial Usable Fuel page | Engine, Fuel-W&B. Sets the fuel computer, not the tanks, as in the airplane. It now opens on the present fuel, ENT brings up the right softkeys, and the tank contents show below. Load Tanks puts the entered amount in the tanks, parked with the engine stopped | N |
 | Fuel range ring | Map page, MENU, Fuel Range: Off, 30, 45 or 60 minutes of reserve | N |
 
 ### Ice protection, oxygen and brakes

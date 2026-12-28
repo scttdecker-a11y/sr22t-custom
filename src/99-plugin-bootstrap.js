@@ -15,6 +15,7 @@
                 step('engine page colours', function () { patchEngineTempPanel(component); });
                 step('engine strip colours', function () { patchEngineStrip(component); });
                 step('alternator amps', function () { patchElectricalPanel(component); });
+                step('fuel entry page', function () { patchFuelEntryPage(component); });
                 step('anti-ice panel', function () { patchAntiIcePanel(component); });
             };
         }
@@ -43,6 +44,7 @@
                 if (isMfdContext && b.menuSystem) step('ESP softkey', function () { wireEspSoftkey(b.menuSystem, b.bus); });
                 if (isMfdContext && b.menuSystem) step('VSD softkeys', function () { wireVsdSoftkeys(b.menuSystem); });
                 if (isMfdContext && b.menuSystem) step('oxygen softkey', function () { wireOxygenSoftkey(b.menuSystem); });
+                if (isMfdContext && b.menuSystem) step('fuel entry softkeys', function () { wireFuelEntryMenu(b.menuSystem, b.bus); });
                 if (isMfdContext && b.menuSystem) step('backup pump softkey', function () { wireTksSoftkey(b.menuSystem); });
                 if (isMfdContext && b.menuSystem) step('system pages', function () { registerSystemPages(b.viewService, b.menuSystem, b.bus); });
             }

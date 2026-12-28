@@ -1,3 +1,7 @@
+# 0.5.11
+- Initial Usable Fuel page: opens on the present fuel instead of an old unsaved entry, ENT brings up the Weight and Balance softkeys,
+  tank contents shown, Load Tanks softkey (module 38).
+
 # 0.5.10
 - VNAV descent confirmation is on again, as in the Perspective+ guide, page 441. The VPTH flash is now rechecked 5 times a second.
 

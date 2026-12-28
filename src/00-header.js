@@ -38,6 +38,7 @@
         electricalModel: true,          // alternator and battery amps follow the airplane's buses and switches
         cdiStartsOnGps: true,           // CDI comes up on GPS when a flight loads on the ground
         centerNames: true,              // names US Center frequencies the simulator leaves blank
+        fuelPageFixes: true,            // Initial Usable Fuel page starts from the present fuel; Load Tanks softkey
         sr20Fixes: true,                // Direct-To, missed approach, status messages, typed minimums, autopilot disconnect colours
         trimDisconnectsAutopilot: true, // electric trim disconnects the autopilot, as in the airplane
         hardwarePage: true,             // AUX - Hardware Check: what the panel sends, magneto check, magneto switch fix
