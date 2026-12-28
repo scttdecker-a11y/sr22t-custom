@@ -3,13 +3,15 @@
     // proportion to the oxygen used (its section 5.1). Alerts at 800 and 400 psi: SR22T POH 3-42, 3A-24 and 3A-25.
     // Every device is a list of [thousand feet, hours for one person on a full bottle].
     // o2d2: Mountain High EDS 2G manual 5MD20-0003-00 Rev 1 p. 14, cylinder KF-077 (also 77 cu ft, 1,850 psi, empty at 300).
-    //       Normal pulse mode to 18,000 ft, face mask mode F above.
+    //       Normal pulse mode to 18,000 ft, face mask mode F above. D10 and D5 give nothing below 10,000 and 5,000 ft, N always does.
     // flow: supplement figure 25, A4 flowmeter with standard cannula or mask. pfoc: figure 27, one active person, constant flow
     //       above 18,000 ft. Both read off the charts, which end at 200 psi and hold back 5 percent.
     const OXY = {
         fullPsi: 1800, liters: 2180, keepKey: 'SR22T_CUSTOM_OXYGEN', maskFt: 18000,
         devices: [
-            { id: 'o2d2', name: 'O2D2', emptyPsi: 300, span: 1850 - 300, low: [[10, 133.6], [15, 64.7], [18, 50.3]], high: [[20, 34.5], [25, 22.5]] },
+            { id: 'o2d2', name: 'O2D2 D10', pulse: true, startFt: 10000, emptyPsi: 300, span: 1850 - 300, low: [[10, 133.6], [15, 64.7], [18, 50.3]], high: [[20, 34.5], [25, 22.5]] },
+            { id: 'o2d2-d5', name: 'O2D2 D5', pulse: true, startFt: 5000, emptyPsi: 300, span: 1850 - 300, low: [[10, 133.6], [15, 64.7], [18, 50.3]], high: [[20, 34.5], [25, 22.5]] },
+            { id: 'o2d2-n', name: 'O2D2 N', pulse: true, startFt: 0, emptyPsi: 300, span: 1850 - 300, low: [[10, 133.6], [15, 64.7], [18, 50.3]], high: [[20, 34.5], [25, 22.5]] },
             { id: 'flow', name: 'Flowmeter', emptyPsi: 200, span: 0.95 * 1600, low: [[10, 31.3], [15, 17.5], [18, 13.5]], high: [[18, 13.5], [20, 12], [25, 8.5]] },
             { id: 'pfoc', name: 'PreciseFlow', emptyPsi: 200, span: 0.95 * 1600, low: [[6, 78], [8, 66], [10, 56], [12, 40], [14, 37], [16, 34], [18, 31]], high: [[18, 15.5], [20, 14], [22, 12.5], [25, 11]] }
         ]
@@ -17,6 +19,7 @@
 
     /** Pressure lost per hour by one person. Below the first published altitude it falls off in proportion to altitude (estimate). */
     function oxygenRate(device, feet) {
+        if (device.startFt && feet < device.startFt) return 0;
         const h = Math.max(feet, 0) / 1000, list = feet > OXY.maskFt ? device.high : device.low;
         const pts = list.map(function (p) { return [p[0], device.span / p[1]]; });
         if (feet <= OXY.maskFt && h <= pts[0][0]) return pts[0][1] * h / pts[0][0];
@@ -121,13 +124,13 @@
                 const pct = function (p) { return (100 * p / OXY.fullPsi).toFixed(1); }, color = { red: '#ff3030', amber: '#ffff00', green: '#00c000' }[level(m.psi)];
                 const d = m.dev(), rate = m.rateAt(m.feet), empty = m.psi <= d.emptyPsi, above = m.feet > OXY.maskFt;
                 const adv = empty ? '<div class="red">Bottle empty for this system. Descend below 12,500 FT</div>' :
-                    m.note ? '<div class="amber">' + m.note + '</div>' : above ? '<div class="amber">Above 18,000 FT: masks, not cannulas</div>' :
-                    d.id === 'o2d2' && m.users > 2 ? '<div>One O2D2 serves two people. This assumes two units</div>' : '';
+                    m.note ? '<div class="amber">' + m.note + '</div>' : d.startFt && m.feet < d.startFt ? '<div>' + d.name + ' starts at ' + d.startFt.toLocaleString('en-US') + ' FT</div>' : above ? '<div class="amber">Above 18,000 FT: masks, not cannulas</div>' :
+                    d.pulse && m.users > 2 ? '<div>One O2D2 serves two people. This assumes two units</div>' : '';
                 this.body.instance.innerHTML = '<div class="sr22t-fuel"><div class="sr22t-tanks"><div class="sr22t-tank"><div>BOTTLE</div><div class="s">' + (m.on ? 'ON' : 'OFF') + '</div><div class="sr22t-bar"><div style="height:' + pct(m.psi) + '%;background:' + color + '"></div>' +
                     [0, 400, 800, 1800].map(function (p) { return '<span style="bottom:' + pct(p) + '%;left:-42px">' + p + '</span>'; }).join('') + '</div><div class="q">' + Math.round(m.psi / 10) * 10 + '</div><div>PSI</div></div></div><div class="sr22t-fr">' +
                     box('System', line('Oxygen', m.on ? 'ON' : 'OFF', m.on ? 'green' : '') + line('People using oxygen', m.users) + line('Delivery', d.name)) +
                     box('At this altitude' + (m.on ? '' : ', if on'), line('Pressure altitude', Math.round(m.feet / 100) * 100 + ' FT') + line('Flow, all users', (rate * OXY.liters / OXY.fullPsi / 60).toFixed(2) + ' L/MIN') +
-                        line('Pressure used', Math.round(rate) + ' PSI/HR') + line('Time to ' + d.emptyPsi + ' PSI', hm(m.hoursAt(m.feet)), level(m.psi))) +
+                        line('Pressure used', Math.round(rate) + ' PSI/HR') + line('Time to ' + d.emptyPsi + ' PSI', rate > 0 ? hm(m.hoursAt(m.feet)) : 'NO FLOW', rate > 0 ? level(m.psi) : '')) +
                     box('Time left if you cruise at', [10000, 12000, 14000, 16000, 18000, 20000, 25000].map(function (f) { return line(f.toLocaleString('en-US') + ' FT', hm(m.hoursAt(f))); }).join('')) +
                     '<div class="sr22t-adv">' + adv + '</div></div></div>';
             }
@@ -137,7 +140,7 @@
         x.common(menu);
         menu.addItem(2, 'Oxygen On', function () { if (oxygen) { oxygen.toggle(); refresh(); } }, isOn());
         menu.addItem(4, 'Users 1', act(function (m) { m.note = ''; m.users = m.users % 4 + 1; }));
-        menu.addItem(6, 'O2D2', act(function (m) { m.note = ''; m.device = (m.device + 1) % OXY.devices.length; }));
+        menu.addItem(6, 'O2D2 D10', act(function (m) { m.note = ''; m.device = (m.device + 1) % OXY.devices.length; }));
         menu.addItem(8, 'Fill O2', act(function (m) { m.fill(); }));
         x.menuSystem.addMenu('sr22t-oxygen', menu);
         x.viewService.registerView('Sr22tOxygenPage', function () { const v = x.F.buildComponent(OxygenPage, x.props); page = v.instance; return v; });

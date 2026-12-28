@@ -2,7 +2,7 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.7.0, early test version.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.5.3; nothing added since then, including the electrical and oxygen systems, has been flown. Expect things to fix.
+**Status: 0.7.1, early test version.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.5.3; nothing added since then, including the electrical and oxygen systems, has been flown. Expect things to fix.
 
 **For flight simulation only.** Do not use it for real-world flight, navigation or training credit.
 
@@ -85,7 +85,7 @@ With no prime, a cold engine won't fire for about 12 seconds of cranking. Too mu
 | TKS tanks | Left, Auto and Right choose the tank used and counted. Auto shuts the lower tank above 0.25 gal difference | N |
 | TKS power | Pumps stop without electrical power, fluid, or their breaker | N |
 | Oxygen use | The bottle pressure falls with altitude, people on oxygen and delivery system. Stock is fixed at 1,750 PSI. A full 77 cu ft bottle lasts two people on an O2D2 about 24 hours at 18,000 ft, and about 7 with flowmeters. It is saved between flights | N |
-| Oxygen page | Engine, Oxygen. Bottle pressure, flow and time left at each altitude. Softkeys: Oxygen On; Users, 1 to 4; delivery, O2D2 (Mountain High), Flowmeter or PreciseFlow; Fill O2, on the ground only | N |
+| Oxygen page | Engine, Oxygen. Bottle pressure, flow and time left at each altitude. Softkeys: Oxygen On; Users, 1 to 4; delivery, Mountain High O2D2 in D10, D5 or N mode, Flowmeter or PreciseFlow; Fill O2, on the ground only | N |
 | Brake temperature | Estimated from pedal use and speed. Riding the brakes on a long taxi sets off the caution | N |
 
 ### Electrical system
@@ -262,7 +262,7 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 - **Estimates, not published figures:** ESP forces, fuel pump flow, vapor, flooding time, brake heating, idle setting, the extra stall margin with ice protection on, and engine temperatures between the published points.
 - **Electrical loads:** the chart is from about 2014, so newer LED lights draw less than shown. High boost, starter current, the diode drop, battery run-down and how two-feed units share their load are estimates. Radio transmit current isn't modeled. The landing light has no breaker because the airplane puts it on a fuse.
 - **Electrical switching:** breakers for the A/C, fans, trims, outlet, traffic and engine instruments change the amps only; the simulator has no circuit for them. A breaker shown in red is one the simulator kept on.
-- **Oxygen:** Mountain High publishes O2D2 use from 10,000 ft up; lower down it is an estimate, and it assumes the O2D2 is in N mode. Flowmeter and PreciseFlow figures were read off charts. OXYGEN FAULT below 200 PSI is an estimate.
+- **Oxygen:** Mountain High publishes O2D2 use from 10,000 ft up; lower down, in D5 or N mode, it is an estimate. Flowmeter and PreciseFlow figures were read off charts. OXYGEN FAULT below 200 PSI is an estimate.
 - **TKS:** based on the SR22 supplement, because the SR22T's own was not available. Which breaker feeds which pump is an assumption.
 - **ESP:** holding the disconnect button to interrupt it isn't modeled. Once switched on, your controls pass through the avionics until you reload the flight.
 - **Avionics failures:** slavadon's failure engine is included, but there is no panel here to trigger failures.

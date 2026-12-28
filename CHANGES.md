@@ -1,3 +1,6 @@
+# 0.7.1
+- 39: O2D2 delivery has D10 (the default), D5 and N modes. D10 gives no oxygen below 10,000 ft and D5 none below 5,000 ft.
+
 # 0.7.0
 Oxygen quantity and use (module 39).
 - Bottle 77 cu ft at 1,800 psi, pressure in proportion to contents (Precise Flight supplement 102NMAN0001 Rev F).
