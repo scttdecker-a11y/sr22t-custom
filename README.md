@@ -2,7 +2,7 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.5.12, early test version.** It passes automated tests against the simulator's avionics code but has not been flown yet. Expect things to fix.
+**Status: 0.6.0, early test version.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.5.3; nothing added since then, including the electrical system, has been flown. Expect things to fix.
 
 **For flight simulation only.** Do not use it for real-world flight, navigation or training credit.
 
@@ -79,8 +79,6 @@ With no prime, a cold engine won't fire for about 12 seconds of cranking. Too mu
 
 | Feature | What it does | From |
 |---|---|---|
-| Alternator and battery amps | ALT 2 carries pitot heat, nav lights, strobes, pump and most avionics. ALT 1 carries the landing light, main bus 3 and battery charging. Each takes over, or not, as the flight manual describes. The manual gives no load figures, so the amps are estimates; edit SR22T_LOADS in the source to match your airplane | N |
-| Bus volts | M1 about 28.0, M2 about 28.8 and ESS about 28.1, as the two alternators are regulated in the flight manual. Stock shows 28.3 on all three | N |
 | TKS fluid | The airplane can load with empty TKS tanks. On the ground, press Engine, Anti-Ice, Fill TKS for 8 gallons, or set TKS Fluid on the Weight and Balance page (Engine, Fuel-W&B, W&B) | N |
 | TKS modes | NORM 30 seconds on, 90 off (2 h 30 min on full tanks). HIGH continuous (1 h 15 min). MAX 2 minutes, then back to your mode | N |
 | Backup pump | Engine, Anti-Ice, Bkup Pump. Hardware can set `L:SR22T_TKS_PUMP_BKUP` to 1 or 0 | N |
@@ -88,6 +86,18 @@ With no prime, a cold engine won't fire for about 12 seconds of cranking. Too mu
 | TKS power | Pumps stop without electrical power, fluid, or their breaker | N |
 | Oxygen | Engine, Oxygen turns the system on, for the oxygen alerts | N |
 | Brake temperature | Estimated from pedal use and speed. Riding the brakes on a long taxi sets off the caution | N |
+
+### Electrical system
+
+| Feature | What it does | From |
+|---|---|---|
+| Buses and loads | Both alternators, both batteries and the ten buses, connected as in the flight manual. Each switch adds its own load. The amps are from Cirrus's Circuit Load Chart for the SR22T with Perspective, measured in the airplane | N |
+| Circuit breakers | Engine, Breakers. Push the FMS knob, turn to select, ENT pulls or resets. Each breaker shows its amps and each bus its volts and amps. Pulling one switches the equipment off, unless a second breaker also feeds it | N |
+| Failures | Lose ALT 2 and ALT 1 carries everything. Lose ALT 1 and Battery 1 carries its loads. Lose both and the batteries run down, main buses first and essential bus later. Equipment on a dead bus switches off | N |
+| Alternator and battery gauges | Normal volts are about M1 28.0, M2 28.8 and ESS 28.1. In cruise with no landing light or pitot heat, expect about 5 A on ALT 1 and 25 to 30 A on ALT 2 | N |
+| Electrical alerts | ALT 1 or ALT 2 after 20 seconds of low output. M BUS and ESS BUS follow the calculated volts | N |
+| A/C softkey | Breakers page. Adds the air conditioner's load, about 20 A on ALT 1 | N |
+| Sim Power softkey | Breakers page. A way out if something goes dark that shouldn't: only pulled breakers then switch equipment off | N |
 
 ### Ground handling (custom aircraft only)
 
@@ -156,7 +166,7 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 | Feature | What it does | From |
 |---|---|---|
 | Vertical Situation Display | Map Opt, Inset, VSD. Side view of the route; Auto, FPL and TRK modes. No terrain yet | N |
-| Circuit Breakers page | Engine, Breakers. Push the FMS knob, turn to select, ENT pulls or resets. Grey ones have no circuit in the simulator; red text means the simulator didn't confirm | N |
+| Circuit Breakers page | See Electrical system above | N |
 | Hardware Check page | Engine, Breakers, Hardware. Shows what your switches send, the fuel pump position, brake travel and the RPM drop on each magneto | N |
 | Mag Fix | On the same page. The simulator treats left and right magneto as toggles, so some rotary switches stop the engine. With the fix on, L and R mean run on that magneto. Leave it off if you turn the key with the mouse | N |
 | Map pointer | Snaps to features; info, Direct-To, load and measure | S |
@@ -221,6 +231,8 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 | `engineTemps`, `cylinderColors` | TIT and EGT; bar colors |
 | `fuelPumpModel`, `primeRequired` | The fuel pump; needing PRIME for a cold start |
 | `tksModel` | The detailed TKS model |
+| `electricalModel` | The electrical system, its gauges and alerts |
+| `electricalBuses` | Equipment going off when its bus is dead. Off: only pulled breakers switch it off |
 | `mfdDisplayBackup` | Full PFD on the MFD. Off, because it isn't verified on the SR22T |
 
 **Idle speed:** in `Community2024\sr22t-custom\SimObjects\Airplanes\asobo_sr22\presets\microsoft\sr22t_custom\config\engines.cfg`, edit the first value in `manifold_efficiency_table`, now 0.47. Lower it by 0.02 if idle is too fast, raise it by 0.02 if the engine runs rough. Keep the same number of digits and restart the simulator.
@@ -244,6 +256,8 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 ## Known limits
 
 - **Estimates, not published figures:** ESP forces, fuel pump flow, vapor, flooding time, brake heating, idle setting, the extra stall margin with ice protection on, and engine temperatures between the published points.
+- **Electrical loads:** the chart is from about 2014, so newer LED lights draw less than shown. High boost, starter current, the diode drop, battery run-down and how two-feed units share their load are estimates. Radio transmit current isn't modeled. The landing light has no breaker because the airplane puts it on a fuse.
+- **Electrical switching:** breakers for the A/C, fans, trims, outlet, traffic and engine instruments change the amps only; the simulator has no circuit for them. A breaker shown in red is one the simulator kept on.
 - **TKS:** based on the SR22 supplement, because the SR22T's own was not available. Which breaker feeds which pump is an assumption.
 - **ESP:** holding the disconnect button to interrupt it isn't modeled. Once switched on, your controls pass through the avionics until you reload the flight.
 - **Avionics failures:** slavadon's failure engine is included, but there is no panel here to trigger failures.
@@ -259,7 +273,7 @@ This package is built on other people's work:
 - **[SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod)** 1.0.1 by wazooda, CC BY-NC 4.0
 - Taxiway names © OpenStreetMap contributors, ODbL. Obstacles: FAA Digital Obstacle File. Center frequencies: FAA NASR subscription, December 24, 2026 cycle
 
-References: Cirrus SR22T POH 13772-007 Reissue A, GFC 700 supplement 13772-135, SR22 TKS supplement 13772-150, Cirrus SR22T Engine Operations briefing, Garmin Perspective+ Pilot's Guide 190-02183-01 Rev. A.
+References: Cirrus SR22T POH 13772-007 Reissue A, Cirrus SR22/SR22T Wiring Manual chapter 91, GFC 700 supplement 13772-135, SR22 TKS supplement 13772-150, Cirrus SR22T Engine Operations briefing, Garmin Perspective+ Pilot's Guide 190-02183-01 Rev. A.
 
 You may share and change this package for free under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Keep these credits and never sell it.
 

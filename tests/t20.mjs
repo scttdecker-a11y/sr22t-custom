@@ -1,6 +1,6 @@
 // MFD: TIT/EGT, cylinder colours, fuel pump, prime, TKS on the real SR22T plugins
 import {boot} from './boot3.mjs'; import {wait,load} from './lib.mjs'; import assert from 'assert';
-const B=await boot(true,e=>{e.w.GameState={ingame:3,briefing:2,loading:1,mainmenu:0};Object.assign(e.sim,{'PAYLOAD STATION WEIGHT:7':8.5*9.125,'AMBIENT TEMPERATURE':59,'ELECTRICAL MAIN BUS VOLTAGE:1':28,'ELECTRICAL MAIN BUS VOLTAGE:2':28,'AMBIENT PRESSURE':14.7,'RECIP ENG CYLINDER HEAD TEMPERATURE:1':59,'ENG CYLINDER HEAD TEMPERATURE:1':59})});
+const B=await boot(true,e=>{e.w.GameState={ingame:3,briefing:2,loading:1,mainmenu:0};Object.assign(e.sim,{'GENERAL ENG MASTER ALTERNATOR:1':1,'GENERAL ENG MASTER ALTERNATOR:2':1,'ELECTRICAL GENALT BUS VOLTAGE:1':28,'ELECTRICAL GENALT BUS VOLTAGE:2':28,'PAYLOAD STATION WEIGHT:7':8.5*9.125,'AMBIENT TEMPERATURE':59,'ELECTRICAL MAIN BUS VOLTAGE:1':28,'ELECTRICAL MAIN BUS VOLTAGE:2':28,'AMBIENT PRESSURE':14.7,'RECIP ENG CYLINDER HEAD TEMPERATURE:1':59,'ENG CYLINDER HEAD TEMPERATURE:1':59})});
 const {e,sk,sdk,g}=B,S=e.sim,w=e.w,pub=e.bus.getPublisher();const near=(a,b,t,m)=>assert(Math.abs(a-b)<=t,`${m}: ${a} expected ${b} +/- ${t}`);
 const plug=f=>e.ps.plugins.find(p=>p[f]);const ecu=plug('ecu').ecu,calc=plug('antiIceCalculator').antiIceCalculator;
 let clock=w.Date.now()+5000;const realNow=w.Date.now;const run=(sec,f,step=.1)=>{for(let i=0;i<sec/step;i++){clock+=step*1000;w.Date.now=()=>clock;f&&f();pub.pub('simTime',clock);pub.pub('simTimeHiFreq',clock);ecu.previousTimestamp<clock&&ecu.update(clock)}w.Date.now=realNow};

@@ -1,6 +1,6 @@
 // Engine strip colours and TKS loading
 import {boot} from './boot3.mjs'; import {wait} from './lib.mjs'; import assert from 'assert';
-let writes=[];const {e,sk,sdk}=await boot(true,e=>{Object.assign(e.sim,{'PAYLOAD STATION WEIGHT:7':0,'SIM ON GROUND':1,'ELECTRICAL MAIN BUS VOLTAGE:1':28});});
+let writes=[];const {e,sk,sdk}=await boot(true,e=>{Object.assign(e.sim,{'GENERAL ENG MASTER ALTERNATOR:1':1,'GENERAL ENG MASTER ALTERNATOR:2':1,'ELECTRICAL GENALT BUS VOLTAGE:1':28,'ELECTRICAL GENALT BUS VOLTAGE:2':28,'PAYLOAD STATION WEIGHT:7':0,'SIM ON GROUND':1,'ELECTRICAL MAIN BUS VOLTAGE:1':28});});
 const S=e.sim,w=e.w,pub=e.bus.getPublisher();
 // strip: the real EIS drawn by the airplane's plugin
 const list=[];e.ps.callPlugins(p=>list.push(p));const node=list.filter(p=>typeof p.renderEIS==='function').map(p=>p.renderEIS()).find(n=>n);assert(node,'EIS plugin');const d=w.document.createElement('div');w.document.body.append(d);sdk.FSComponent.render(node,d);

@@ -78,6 +78,7 @@
             step('engine model', function () { installEngineModel(binder); });
             step('TKS', function () { installTksModel(binder); });
             step('electrical model', function () { installElectricalModel(binder); });
+            step('electrical guard', function () { installElectricalGuard(binder); });
             step('CDI startup', function () { installCdiStartup(binder); });
             step('magneto switch', function () { installMagSwitch(binder); });
             safeSetSimVar('L:SR22T_CUSTOM_ALIVE', 'Number', 1);

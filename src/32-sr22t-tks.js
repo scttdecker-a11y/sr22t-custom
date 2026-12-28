@@ -53,7 +53,7 @@
         const num = function (n, v) { SimVar.SetSimVarValue(n, 'number', v); };
         const weightGal = function () { return simNum('PAYLOAD STATION WEIGHT:7', 'pounds') / TKS.lbPerGal - 0.5; };
         const fill = function (gal) { model.left = model.right = Math.min(Math.max(gal / 2, 0), TKS.tankGal); };
-        const power = function (index, breaker) { return simNum('ELECTRICAL MAIN BUS VOLTAGE:' + index, 'volts') > 18 && !isBreakerPulled(breaker); };
+        const power = function (index, breaker) { return breakerPower(breaker, index); };
 
         /** Full tanks, 8 gallons usable. On the ground only. */
         model.service = function () {

@@ -164,7 +164,7 @@
                     const lever = ecu && ecu.inputMixture ? ecu.inputMixture.get() / 16384 : simNum('L:WT_SR22T_MIXTURE_LEVER_POS', 'number') / 16384;
                     pump.update(dt, {
                         time: t / 1000, sw: simNum('GENERAL ENG FUEL PUMP SWITCH EX1:1', 'number'), running: running, rpm: rpm, map: map, ff: ff, oatF: oatF,
-                        powered: simNum('ELECTRICAL MAIN BUS VOLTAGE:2', 'volts') > 18 && !isBreakerPulled('FUEL PUMP'),
+                        powered: breakerPower('FUEL PUMP', 2),
                         pressAlt: simNum('PRESSURE ALTITUDE', 'feet'), ambientPsi: simNum('AMBIENT PRESSURE', 'psi'), mixture: lever, command: lever * (ecu && ecu.__sr22tTable ? ecu.__sr22tTable.get(map) : 1),
                         throttle: simNum('GENERAL ENG THROTTLE LEVER POSITION:1', 'percent over 100'), starter: simNum('GENERAL ENG STARTER:1', 'bool') > 0,
                         chtF: simNum('RECIP ENG CYLINDER HEAD TEMPERATURE:1', 'fahrenheit'), requirePrime: SR22T_CFG.primeRequired

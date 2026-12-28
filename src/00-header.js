@@ -35,6 +35,7 @@
         fuelPumpModel: true,            // BOOST and HIGH BOOST/PRIME change fuel flow, lockout, vapor above 18,000 ft
         primeRequired: true,            // a cold engine needs PRIME; over-priming floods it
         tksModel: true,                 // pump cycles, backup pump, tank valves and alerts
+        electricalBuses: true,          // a dead bus really switches its equipment off; false: only pulled breakers do
         electricalModel: true,          // alternator and battery amps follow the airplane's buses and switches
         cdiStartsOnGps: true,           // CDI comes up on GPS when a flight loads on the ground
         centerNames: true,              // names US Center frequencies the simulator leaves blank

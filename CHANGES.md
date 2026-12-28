@@ -1,3 +1,18 @@
+# 0.6.0
+Electrical system, replacing the estimated gauges of 0.5.x (module 34 rewritten). The simulator's wiring is unchanged.
+- Bus voltages, diodes, alternators and both batteries calculated five times a second from the POH layout (7-46 to 7-52).
+- Loads from Cirrus Wiring Manual 91-00 figure 91-003. Everything on: A/C bus 1 and 2 and main bus 2 match figure 91-0010.
+  Main bus 1 matches once DME, ADF, lightning detection and data link transmit are added, apart from the cabin air panel,
+  which the POH puts there and the older chart puts on A/C bus 2. Main bus 3, essential
+  and non-essential come out 1.3 to 6 A lower than the figure, because the items in the load chart add up to less.
+- Breakers page: amps per breaker, volts and amps per bus, A/C and Sim Power softkeys. A breaker now only moves in the page;
+  createCircuitControl switches the simulator's circuits. It tries buses 1 to 12 until the circuit goes dead, because the
+  avionics cannot read bus connections or breaker positions. It gives up after three tries a minute and undoes what it did.
+- Safeguards: a reading that says no power while the simulator has power is ignored; the PFD restores the MFD if the MFD's code stops.
+- Alerts: ALT 1, ALT 2, M BUS 1, M BUS 2 use the calculated figures. Fuel pump and TKS pumps need their own bus and breaker.
+- LANDING LIGHTS feeds the recognition lights only (POH 7-57). ICE PROTECT 1 is on main bus 1, ICE PROTECT 2 on essential bus 2.
+- Removed: electrical/, a replacement systems.cfg. It would have needed its own aircraft and could not be checked here.
+
 # 0.5.12
 - TERRAIN AHEAD N/A clears itself after two minutes when the Companion app isn't installed. Readme: how to install the Companion.
 

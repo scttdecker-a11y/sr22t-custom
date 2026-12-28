@@ -1,6 +1,6 @@
 // MFD: TIT/EGT, cylinder colours, fuel pump, prime, TKS on the real SR22T plugins
 import {boot} from './boot3.mjs'; import {wait,load} from './lib.mjs'; import assert from 'assert';
-const B=await boot(true,e=>{e.w.GameState={ingame:3,briefing:2,loading:1,mainmenu:0};Object.assign(e.sim,{'PAYLOAD STATION WEIGHT:7':8.5*9.125,'AMBIENT TEMPERATURE':59,'ELECTRICAL MAIN BUS VOLTAGE:1':28,'ELECTRICAL MAIN BUS VOLTAGE:2':28,'AMBIENT PRESSURE':14.7,'RECIP ENG CYLINDER HEAD TEMPERATURE:1':59,'ENG CYLINDER HEAD TEMPERATURE:1':59})});
+const B=await boot(true,e=>{e.w.GameState={ingame:3,briefing:2,loading:1,mainmenu:0};Object.assign(e.sim,{'GENERAL ENG MASTER ALTERNATOR:1':1,'GENERAL ENG MASTER ALTERNATOR:2':1,'ELECTRICAL GENALT BUS VOLTAGE:1':28,'ELECTRICAL GENALT BUS VOLTAGE:2':28,'PAYLOAD STATION WEIGHT:7':8.5*9.125,'AMBIENT TEMPERATURE':59,'ELECTRICAL MAIN BUS VOLTAGE:1':28,'ELECTRICAL MAIN BUS VOLTAGE:2':28,'AMBIENT PRESSURE':14.7,'RECIP ENG CYLINDER HEAD TEMPERATURE:1':59,'ENG CYLINDER HEAD TEMPERATURE:1':59})});
 const {e,sk,sdk,g}=B,S=e.sim,w=e.w,pub=e.bus.getPublisher();const near=(a,b,t,m)=>assert(Math.abs(a-b)<=t,`${m}: ${a} expected ${b} +/- ${t}`);
 const plug=f=>e.ps.plugins.find(p=>p[f]);const ecu=plug('ecu').ecu,calc=plug('antiIceCalculator').antiIceCalculator;
 let clock=w.Date.now()+5000;const realNow=w.Date.now;const run=(sec,f,step=.1)=>{for(let i=0;i<sec/step;i++){clock+=step*1000;w.Date.now=()=>clock;f&&f();pub.pub('simTime',clock);pub.pub('simTimeHiFreq',clock);ecu.previousTimestamp<clock&&ecu.update(clock)}w.Date.now=realNow};
@@ -35,7 +35,7 @@ stop(65);const pf=prime(2);console.log('prime flow on gauge',pf);assert(pf>3);as
 stop(20);prime(2);assert.equal(crank(5),null,'2 s is not enough at 20 F');stop(20);prime(15);assert.equal(crank(3),0,'15 s is');
 stop(65);prime(14);c=crank(5);assert.equal(P.blocked,'flooded');c=crank(12,true);console.log('flooded, clears after',c,'s with mixture lean and throttle open');assert(c>0&&c<12);
 stop(250);assert.equal(crank(2),0,'warm engine needs no prime');stop(250);prime(2);assert.equal(crank(2),0,'and tolerates a little');stop(65);assert(crank(20)>8,'long cranking works in the end');
-stop(65);S['ELECTRICAL MAIN BUS VOLTAGE:2']=0;prime(3);assert.equal(P.charge,0,'dead bus, no prime');S['ELECTRICAL MAIN BUS VOLTAGE:2']=28;assert.equal(ecu.percentPowerSub.get(),0,'prime flow makes no power');
+stop(65);S['ELECTRICAL MAIN BUS VOLTAGE:1']=S['ELECTRICAL MAIN BUS VOLTAGE:2']=0;const b0=S['ELECTRICAL MASTER BATTERY:1'];S['ELECTRICAL MASTER BATTERY:1']=0;run(2);prime(3);assert.equal(P.charge,0,'dead bus, no prime');S['ELECTRICAL MAIN BUS VOLTAGE:1']=S['ELECTRICAL MAIN BUS VOLTAGE:2']=28;S['ELECTRICAL MASTER BATTERY:1']=b0;run(2);assert.equal(ecu.percentPowerSub.get(),0,'prime flow makes no power');
 console.log('PASS starting: prime, cold soak, flooding and clearing, warm start, dead bus');
 // ---- colours
 {const bus=e.bus;let panel;for(const p of e.ps.plugins){}
@@ -49,7 +49,7 @@ console.log('PASS starting: prime, cold soak, flooding and clearing, warm start,
  console.log('PASS cylinder and TIT bars change colour');
  globalThis.ai=ai}
 // ---- TKS
-{const sw=calc.tksSwitches;const h=n=>calc.handleInteractionEvent('WT_SR22T_Deice_'+n);S['STRUCTURAL DEICE SWITCH']=0;calc.keyEventManager={triggerKey:k=>{if(k==='TOGGLE_STRUCTURAL_DEICE')S['STRUCTURAL DEICE SWITCH']^=1}};
+{S['GENERAL ENG RPM:1']=2400;const sw=calc.tksSwitches;const h=n=>calc.handleInteractionEvent('WT_SR22T_Deice_'+n);S['STRUCTURAL DEICE SWITCH']=0;calc.keyEventManager={triggerKey:k=>{if(k==='TOGGLE_STRUCTURAL_DEICE')S['STRUCTURAL DEICE SWITCH']^=1}};
  const tot=()=>K.left+K.right,go=(s)=>run(s,()=>{const v=(tot()+.5)*9.125;S['PAYLOAD STATION WEIGHT:7']=v},.5);const fill=(l,r)=>{K.left=l;K.right=r;go(1)};
  fill(4,4);near(tot(),8,.02,'full');
  const dur=()=>{let t=0;while(tot()>.001&&t<12000){go(30);t+=30}return t/60};
@@ -60,7 +60,7 @@ console.log('PASS starting: prime, cold soak, flooding and clearing, warm start,
  // valves
  h('Master_On');fill(3,2.6);go(2);assert(K.valveL&&!K.valveR,'low tank shut');let n=0;while(!K.valveR&&n++<500)go(5);console.log('valve reopens at',(K.left-K.right).toFixed(3));near(K.left-K.right,.15,.02,'reopen');
  S['L:WT1000_TKS_TankMode']=2;const l0=K.left;go(60);assert.equal(K.left,l0,'manual right uses only right');S['L:WT1000_TKS_TankMode']=1;fill(0,3);go(6);assert.equal(S['L:SR22T_TKS_LOWFLOW'],1,'manual on an empty tank');S['L:WT1000_TKS_TankMode']=0;go(3);assert.equal(S['L:SR22T_TKS_LOWFLOW'],0);
- S['ELECTRICAL MAIN BUS VOLTAGE:1']=0;const q=tot();go(20);assert.equal(tot(),q);assert.equal(S['L:SR22T_TKS_LOWFLOW'],1,'no power');S['ELECTRICAL MAIN BUS VOLTAGE:1']=28;
+ const dead=v=>Object.assign(S,{'GENERAL ENG RPM:1':v?0:2400,'ELECTRICAL MAIN BUS VOLTAGE:1':v?0:28});const r0=S['GENERAL ENG RPM:1'];dead(1);go(2);const q=tot();go(20);assert.equal(tot(),q);assert.equal(S['L:SR22T_TKS_LOWFLOW'],1,'no power');dead(0);S['GENERAL ENG RPM:1']=r0;
  // refuel from the sim's page
  S['PAYLOAD STATION WEIGHT:7']=6.5*9.125;run(6,null,.5);near(tot(),6,.02,'refill');
  // panel figures in manual

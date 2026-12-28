@@ -44,6 +44,24 @@
             fixes['anti-ice-qty' + C] = function () { const q = tksUsable(); return tksOn() && q >= 0.5 && q < 1; };
             fixes['anti-ice-qty' + A] = function () { return !tksOn() && tksUsable() < 1; };
         }
+        if (SR22T_CFG.electricalModel) {
+            // Limits: POH 2-11. An alternator counts as low after 20 seconds below 2 amps (Cirrus maintenance manual, chapter 24).
+            const v = function (name) { return simNum('L:SR22T_EL_' + name, 'number'); };
+            const low = function (name, stock) {
+                let since = NaN;
+                return function () {
+                    if (!elecAlerts()) { since = NaN; return simNum('ELECTRICAL GENALT BUS AMPS:' + stock, 'amperes') <= 1; }
+                    if (v(name) >= 2) { since = NaN; return false; }
+                    if (isNaN(since)) since = Date.now();
+                    return Date.now() - since > 20000;
+                };
+            };
+            const volts = function (name, stock) { return elecAlerts() ? v(name) : simNum('ELECTRICAL MAIN BUS VOLTAGE:' + stock, 'volts'); };
+            fixes['elec-alt-1' + C] = low('A1', 1);
+            fixes['elec-alt-2' + C] = low('A2', 2);
+            fixes['m-bus-1' + C] = function () { return volts('M1', 1) <= 24.4; };
+            fixes['m-bus-2' + C] = function () { return volts('M2', 2) <= 24.4; };
+        }
         return fixes;
     };
 
