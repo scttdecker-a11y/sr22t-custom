@@ -4,7 +4,7 @@ Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes th
 
 **Status: 0.8.0, early test version.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.5.3; nothing added since then, including the electrical and oxygen systems, has been flown. Expect things to fix.
 
-**Tested with:** a RealSimGear Cirrus Perspective panel, a Thrustmaster yoke and pedals, and a Logitech G Saitek Pro Flight Throttle Quadrant. Other hardware, or a mouse and keyboard, should work but hasn't been tried.
+**Tested with:** a RealSimGear Cirrus Perspective panel, a Thrustmaster T.16000M stick with Thrustmaster pedals, and a Logitech G Saitek Pro Flight Throttle Quadrant. Other hardware, or a mouse and keyboard, should work but hasn't been tried.
 
 **For flight simulation only.** Do not use it for real-world flight, navigation or training credit.
 
@@ -44,6 +44,8 @@ In Settings, Controls, choose your device and search for these names:
 | TO/GA button | AUTO THROTTLE TO GA |
 | Autopilot disconnect | AUTOPILOT OFF |
 | Trim switch | ELEVATOR TRIM UP and ELEVATOR TRIM DOWN |
+
+**More than one device:** a stick such as the T.16000M has its own twist rudder and throttle lever. If you also use pedals or a throttle quadrant, clear those two axes on the stick, or both devices will move the same control.
 
 **Cockpit hardware such as RealSimGear:** before your first start, open Engine, Breakers, Hardware on the MFD. Move each switch and check that the page shows the right position.
 
@@ -297,7 +299,7 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 Open an issue on this project's GitHub page and include:
 
 - The version, such as 0.8.0
-- Your hardware: yoke, throttle, pedals and any panel, or mouse and keyboard
+- Your hardware: yoke or stick, throttle, pedals and any panel, or mouse and keyboard
 - What you did, what you expected and what happened
 - A screenshot. For switch or magneto problems, open Engine, Breakers, Hardware first and include that page
 
