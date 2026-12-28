@@ -6,7 +6,7 @@ Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes th
 
 **For flight simulation only.** Do not use it for real-world flight, navigation or training credit.
 
-**Contents:** [Install](#install) · [Controls](#set-up-your-controls) · [First start](#your-first-start) · [Fuel between flights](#fuel-tks-and-oxygen-between-flights) · [All features](#all-features) · [Alerts](#alerts) · [Settings](#settings) · [Companion app](#optional-companion-app) · [Limits](#known-limits) · [Credits](#credits-and-license)
+**Contents:** [Install](#install) · [Controls](#set-up-your-controls) · [First start](#your-first-start) · [Fuel between flights](#fuel-tks-and-oxygen-between-flights) · [All features](#all-features) · [Alerts](#alerts) · [Settings](#settings) · [Companion app](#optional-companion-app) · [Limits](#known-limits) · [Contributors](#contributors) · [Credits](#credits-and-license)
 
 ## Install
 
@@ -289,6 +289,17 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 - **Glide ring:** assumes no wind and, without the Companion app, flat ground below you.
 
 `CHANGES.md` has the technical detail and `GAPS.md` lists what the real airplane has that this doesn't. Both are in the source folder.
+
+## Contributors
+
+| Who | What |
+|---|---|
+| [scttdecker-a11y](https://github.com/scttdecker-a11y) | Direction, real SR22T G6 knowledge, flight testing |
+| [slavadon](https://github.com/slavadon/msfs-g1000nxi-enhancements) and contributors | Original author of the G1000 features marked **S** above: wide flight plan and catalog, waypoint tools, map pointer, holds, approach switching, nearest pages, station names |
+| [wazooda](https://github.com/wazooda/SR20-Realism-Mod) | Original author of the features marked **W** above: TAWS-B, SurfaceWatch, SafeTaxi, obstacles, voices, typed minimums, Direct-To fixes, differential braking, and the circuit numbers behind the breakers |
+| [Claude](https://claude.com) by Anthropic | Wrote the new code and tests, and adapted the code above to the SR22T |
+
+slavadon and wazooda wrote their code for their own projects. They haven't reviewed or endorsed this one.
 
 ## Credits and license
 
