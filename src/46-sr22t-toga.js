@@ -1,14 +1,49 @@
     // ===== Module 46: Takeoff and go-around modes =====
     // GFC 700 supplement for Perspective+ (11934-S57 Rev 2, p. 22, software 2647.N1 or later):
     // - on the ground with TO active, HDG or NAV and FLC can be armed; they become active at 400 ft AGL
-    // - the pitch wheel in TO or GA returns to pitch hold. Other GFC 700 guides say pitch and roll hold, so both change here.
+    // - the NOSE UP/DN wheel in TO or GA returns to pitch hold. Other GFC 700 guides say pitch and roll hold, so both change here.
     // Stock selects HDG, NAV and FLC at once on the ground, and in TO or GA the wheel moves the bars but leaves the mode showing.
     const TO_ARM_AGL_FT = 400;
+    const GA_PITCH_DEG = 7;     // SR20 Realism Mod, citing Pilot's Guide 190-02183-03 table 7-5; stock 7.5
+
+    // installGoAround is adapted from "SR20 Realism Mod" v1.0.1 by wazooda (Sr20GoAround), CC BY-NC 4.0, non-commercial use only,
+    // https://github.com/wazooda/SR20-Realism-Mod. In the airplane the pilot presses NAV after the go-around button; stock presses
+    // it by itself, which takes GA off the roll side. The missed approach and the CDI change to GPS stay as in stock.
+    function installGoAround(proto) {
+        const GA = sdk.APVerticalModes.GA;
+        const orig = proto.togaPressed;
+        if (typeof orig === 'function') {
+            /** Approach mode left on would make the first NAV press only cancel the approach. */
+            const clearApproach = function (ap) {
+                try {
+                    if (ap.apValues.verticalActive.get() === GA && ap.isApproachModeOn && ap.isApproachModeOn.get()
+                        && typeof ap.deactivateApproachMode === 'function') ap.deactivateApproachMode(true);
+                } catch (e) {}
+            };
+            proto.togaPressed = function () {
+                const ap = this, ga = this.verticalModes && this.verticalModes.get(GA);
+                if (ga && !ga.__sr22tPitch) { ga.targetPitchAngleFunc = function () { return GA_PITCH_DEG; }; ga.__sr22tPitch = true; }
+                const res = orig.apply(this, arguments);
+                clearApproach(ap);
+                setTimeout(function () { clearApproach(ap); }, 500);     // the GA mode can come on at the next update
+                return res;
+            };
+        }
+        const manager = window.garminsdk && window.garminsdk.GarminGoAroundManager && window.garminsdk.GarminGoAroundManager.prototype;
+        if (manager && typeof manager.onGpsNavSourceSelected === 'function') {
+            manager.onGpsNavSourceSelected = function () {
+                const fms = this.fms.get();
+                if (fms.canMissedApproachActivate()) fms.activateMissedApproach();
+            };
+        }
+    }
 
     function installTogaModes(proto) {
         const LAT = sdk.APLateralModes, VERT = sdk.APVerticalModes;
         const agl = function () { return simNum('PLANE ALT ABOVE GROUND MINUS CG', 'feet'); };
         const isToGa = function (v, modes) { return v === modes.TO || v === modes.GA; };
+
+        installGoAround(proto);
 
         // Two signals for one press (a button assigned twice, or a bouncing switch) must not switch TO or GA straight off again.
         const origToga = proto.togaPressed;

@@ -1,3 +1,8 @@
+# 0.9.1
+- 46: go-around adapted from wazooda's Sr20GoAround, which had been left out. GA pitch 7 degrees instead of 7.5. NAV is no longer
+  pressed by itself, so GA stays on the roll side until the pilot presses NAV. Approach mode is cleared at GA so that one NAV
+  press engages GPS. The missed approach and the CDI change to GPS are as in stock.
+
 # 0.9.0
 - 45: two MFD pages at power-up in place of the stock one: databases (Perspective+ Pilot's Guide p. 10) and personal minimums
   (Flight Operations Manual 23020-002 fig. 2-2, own layout). ENT or softkey 12 on each. Stock still owns the screen state; any

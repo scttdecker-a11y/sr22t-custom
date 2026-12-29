@@ -22,6 +22,13 @@ async function make(ours=true){
 { const r=await make();r.fly(600);r.sm.apMasterOn.set(true);r.S['AUTOPILOT MASTER']=1;r.lat(r.L.HEADING);r.ver(r.V.VS);r.keys.length=0;r.e.sets.length=0;r.toga();assert.equal(r.m(),'GA|GA');assert(!r.e.sets.some(x=>x[0]==='K:AUTOPILOT_OFF'),'autopilot stays on');
   r.wheel();assert.equal(r.m(),'PITCH|ROLL','pitch wheel returns to PIT and ROL');r.adv(1);r.toga();assert.equal(r.m(),'GA|GA');r.lat(r.L.HEADING);assert.equal(r.m(),'GA|HEADING');r.wheel();assert.equal(r.m(),'PITCH|HEADING','a chosen roll mode is kept');
   const v=await make();v.fly(600);v.ver(v.V.VS);v.wheel();assert.equal(v.m(),'VS|ROLL','wheel leaves other modes alone');console.log('PASS go-around and pitch wheel');}
+{ const run=async ours=>{const r=await make(ours);const {ap,L,V}=r,gs=r.e.w.garminsdk;r.fly(600);ap.apValues.cdiSource.set({type:r.sdk.NavSourceType.Gps,index:1});
+   let pressed=0;ap.lateralModes.set(L.GPSS,{state:0,arm(){pressed++},deactivate(){},update(){}});ap.cdiSource={type:r.sdk.NavSourceType.Gps,index:1};let active=0;const n0=r.e.sets.length;
+   ap.isApproachModeOn.set(true);ap.verticalPressed({mode:V.TO});const app=ap.isApproachModeOn.get();
+   gs.GarminGoAroundManager.prototype.onGpsNavSourceSelected.call({fms:{get:()=>({canMissedApproachActivate:()=>true,activateMissedApproach(){active++}})}});
+   const nav=r.e.sets.slice(n0).filter(x=>x[0]==='K:AP_NAV1_HOLD_ON').length;r.tick();assert.equal(r.m(),'GA|GA');const pitch=ap.verticalModes.get(V.GA).targetPitchAngleFunc();
+   ap.isApproachModeOn.set(app);ap.lateralPressed({mode:L.NAV});const got=pressed>0;return{app,nav,pitch,active,got}};
+  const o=await run(true),s=await run(false);console.log('custom',o,'stock',s);assert.deepEqual(o,{app:false,nav:0,pitch:7,active:1,got:true});assert.equal(s.nav,1);assert.equal(s.pitch,7.5);console.log('PASS go-around leaves NAV to the pilot, one press engages it');}
 { const e=load('PFD',{});e.loadOurs();e.loadSr();e.ps.plugins.find(q=>q.constructor.name==='Sr22tCustomPlugin').onInstalled();const f=e.g.Fma.prototype,V=e.w.msfssdk.APVerticalModes,o={autopilotModes:{}};
   assert.equal(f.getVerticalApproachArmedString.call(o,V.FLC),'FLC');assert.equal(f.getVerticalApproachArmedString.call(o,V.GP),'GP');assert.equal(f.getVerticalApproachArmedString.call(o,V.NONE).trim(),'');console.log('PASS armed FLC text');}
 process.exit(0);

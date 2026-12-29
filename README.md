@@ -2,7 +2,7 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.9.0, early test version, shared as is.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.8.0. The VNAV descent, go-around, oxygen use and everything new in 0.9.0 have not been flown. Expect things to fix, and not every report may be fixed.
+**Status: 0.9.1, early test version, shared as is.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.8.0. The VNAV descent, go-around, oxygen use and everything new in 0.9.0 and 0.9.1 have not been flown. Expect things to fix, and not every report may be fixed.
 
 **Tested with:** a RealSimGear Cirrus Perspective panel, a Thrustmaster T.16000M stick with Thrustmaster pedals, and a Logitech G Saitek Pro Flight Throttle Quadrant. Other hardware, or a mouse and keyboard, should work but hasn't been tried.
 
@@ -139,8 +139,8 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 | Feature | What it does | From |
 |---|---|---|
 | TO/GA on the ground | TO shows for both modes, wings level and nose up. Then press HDG or NAV, and FLC: they show in white and take over at 400 ft AGL | N |
-| TO/GA in the air | GA shows for both modes and the autopilot stays on. With an approach loaded, it also starts the missed approach, and GPS can replace GA on the left. Be ready to fly by hand the first time | N |
-| ROL and PIT after TO/GA | The pitch wheel returns you to pitch and roll hold. So does a second press of the button. Two signals within half a second count as one press | N |
+| TO/GA in the air | GA shows for both modes, wings level and 7° nose up, and the autopilot stays on. With an approach loaded, it also starts the missed approach and puts the CDI on GPS. Press NAV once to follow it, then a climb mode. Be ready to fly by hand the first time | W, N |
+| ROL and PIT after TO/GA | Turning the NOSE UP/DN wheel, the thumbwheel on the autopilot panel, returns you to pitch and roll hold. So does a second press of the button. Two signals within half a second count as one press | N |
 | LVL | Engages the autopilot, levels both axes and clears armed modes. Won't engage during a stall warning | N |
 | Underspeed protection | In VS, VNAV, PIT and FLC it holds MINSPD. In ALT, GS, GP and TO/GA it levels the wings and gives up altitude for airspeed at the stall warning until you add power | N |
 | Overspeed protection | Raises the nose at 185 KIAS or Mach .42 | N |
@@ -243,7 +243,7 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 | Setting | Controls |
 |---|---|
 | `goAroundKeepsAutopilot` | TO/GA leaves the autopilot on |
-| `togaModes` | Arming modes on the ground, the double-press guard, and the pitch wheel in TO and GA |
+| `togaModes` | Arming modes on the ground, the double-press guard, and pressing NAV yourself after a go-around |
 | `startupPages` | The two power-up pages. Off: the simulator's single page |
 | `lvlKeyEngagesAutopilot` | LVL engages the autopilot |
 | `stabilizedApproachFix` | Stabilized approach corrections |
@@ -293,7 +293,7 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 - **Electrical loads:** the chart is from about 2014, so newer LED lights draw less than shown. High boost, starter current, the diode drop, battery run-down and how two-feed units share their load are estimates. Radio transmit current isn't modeled. The landing light has no breaker because the airplane puts it on a fuse.
 - **Electrical switching:** breakers for the A/C, fans, trims, outlet, traffic and engine instruments change the amps only; the simulator has no circuit for them. A breaker shown in red is one the simulator kept on.
 - **Power-up pages:** the order and layout are our own, and the simulator only supplies dates for navigation data. An add-on that presses ENT once for you will stop at the second page.
-- **TO/GA:** arming modes on the ground follows the SR20's Perspective+ autopilot supplement, because the SR22T's was not available. The takeoff and go-around pitch angles are the simulator's.
+- **TO/GA:** arming modes on the ground follows the SR20's Perspective+ autopilot supplement, because the SR22T's was not available. The 10° takeoff pitch is the simulator's. The 7° go-around pitch comes from the SR20 Realism Mod; one Cirrus training site gives 7.5°.
 - **Fuel between flights:** there is one saved amount, whichever livery you fly. People and bags are not saved.
 - **Oxygen:** Mountain High publishes O2D2 use from 10,000 ft up; lower down, in D5 or N mode, it is an estimate. Flowmeter and PreciseFlow figures were read off charts. OXYGEN FAULT below 200 PSI is an estimate.
 - **TKS:** based on the SR22 supplement, because the SR22T's own was not available. Which breaker feeds which pump is an assumption.
@@ -307,7 +307,7 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 
 Open an issue on this project's GitHub page and include:
 
-- The version, such as 0.9.0
+- The version, such as 0.9.1
 - Your hardware: yoke or stick, throttle, pedals and any panel, or mouse and keyboard
 - What you did, what you expected and what happened
 - A screenshot. For switch or magneto problems, open Engine, Breakers, Hardware first and include that page
@@ -320,7 +320,7 @@ Please don't report problems with this package to slavadon or wazooda.
 |---|---|
 | [scttdecker-a11y](https://github.com/scttdecker-a11y) | Direction, real SR22T G6 knowledge, flight testing |
 | [slavadon](https://github.com/slavadon/msfs-g1000nxi-enhancements) and contributors | Original author of the G1000 features marked **S** above: wide flight plan and catalog, waypoint tools, map pointer, holds, approach switching, nearest pages, station names |
-| [wazooda](https://github.com/wazooda/SR20-Realism-Mod) | Original author of the features marked **W** above: TAWS-B, SurfaceWatch, SafeTaxi, obstacles, voices, typed minimums, Direct-To fixes, differential braking, and the circuit numbers behind the breakers |
+| [wazooda](https://github.com/wazooda/SR20-Realism-Mod) | Original author of the features marked **W** above: TAWS-B, SurfaceWatch, SafeTaxi, obstacles, voices, typed minimums, Direct-To fixes, the go-around, differential braking, and the circuit numbers behind the breakers |
 | [Claude](https://claude.com) by Anthropic | Wrote the new code and tests, and adapted the code above to the SR22T |
 
 slavadon and wazooda wrote their code for their own projects. They haven't reviewed or endorsed this one.
