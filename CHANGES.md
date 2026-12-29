@@ -1,3 +1,11 @@
+# 0.9.0
+- 45: two MFD pages at power-up in place of the stock one: databases (Perspective+ Pilot's Guide p. 10) and personal minimums
+  (Flight Operations Manual 23020-002 fig. 2-2, own layout). ENT or softkey 12 on each. Stock still owns the screen state; any
+  error leaves the stock page.
+- 46: TO/GA. A second signal within 0.5 s is ignored. With TO active on the ground, HDG or NAV and FLC arm and become active at
+  400 ft AGL (11934-S57 Rev 2 p. 22). In TO and GA the pitch wheel returns to PIT, and to ROL if the roll mode is TO or GA.
+- Idle: manifold_efficiency_table first value 0.47 to 0.44, on trial.
+
 # 0.8.0
 - 44: fuel in each tank, TKS in each tank and the fuel computer carry over. Restored once, about 10 seconds after loading, only when
   parked with the engine stopped. Written again if the simulator resets it, but not if the pilot has added fuel. Saved every 20

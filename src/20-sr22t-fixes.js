@@ -22,6 +22,8 @@
             };
         }
 
+        if (SR22T_CFG.togaModes) installTogaModes(proto);
+
         if (SR22T_CFG.lvlKeyEngagesAutopilot && typeof proto.lateralPressed === 'function' && typeof proto.verticalPressed === 'function') {
             const origLateral = proto.lateralPressed;
             const origVertical = proto.verticalPressed;

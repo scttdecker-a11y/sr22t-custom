@@ -1,5 +1,5 @@
 /**
- * SR22T Custom Avionics v0.5.4 for MSFS 2024 (Working Title G1000 NXi / Cirrus SR22T only).
+ * SR22T Custom Avionics v@@VERSION@@ for MSFS 2024 (Working Title G1000 NXi / Cirrus SR22T only).
  *
  * Modules 01-08 are derived from msfs-g1000nxi-enhancements v2.2.12 by slavadon and contributors
  * (MIT licence, see licenses/ in the source folder). Changes to those modules are listed in CHANGES.md.
@@ -14,6 +14,8 @@
     // ---- Feature switches. true = on, false = stock behaviour. ----
     const SR22T_CFG = {
         goAroundKeepsAutopilot: true,   // TO/GA in the air leaves the autopilot engaged
+        togaModes: true,                // TO/GA: double-press guard, modes armed on the ground, pitch wheel returns to PIT
+        startupPages: true,             // the two MFD pages to acknowledge at power-up
         lvlKeyEngagesAutopilot: true,   // LVL levels both axes, clears armed modes and engages the autopilot
         stabilizedApproachFix: true,    // corrects stock stabilized-approach annunciation bugs
         esp: true,                      // adds the ESP softkey on AUX - System Setup; ESP itself starts off

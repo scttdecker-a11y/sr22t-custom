@@ -2,7 +2,7 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.8.0, early test version.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.5.3; nothing added since then, including the electrical and oxygen systems, has been flown. Expect things to fix.
+**Status: 0.9.0, early test version, shared as is.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.8.0. The VNAV descent, go-around, oxygen use and everything new in 0.9.0 have not been flown. Expect things to fix, and not every report may be fixed.
 
 **Tested with:** a RealSimGear Cirrus Perspective panel, a Thrustmaster T.16000M stick with Thrustmaster pedals, and a Logitech G Saitek Pro Flight Throttle Quadrant. Other hardware, or a mouse and keyboard, should work but hasn't been tried.
 
@@ -50,10 +50,12 @@ In Settings, Controls, choose your device and search for these names:
 **Cockpit hardware such as RealSimGear:** before your first start, open Engine, Breakers, Hardware on the MFD. Move each switch and check that the page shows the right position.
 
 - **Fuel pump:** the page should say OFF, BOOST or HIGH BOOST/PRIME to match your switch.
-- **Magnetos:** turn slowly from BOTH through L to R and back. If the page shows the wrong magneto or OFF, press **Mag Fix**.
+- **Magnetos:** turn slowly from BOTH through L to R and back. If the page shows the wrong magneto or OFF, press **Mag Fix**. The RealSimGear panel it was tested with needs it on.
 - **Pop Out Panel Manager:** you may need a new profile, because this is a separate aircraft.
 
 ## Your first start
+
+With the avionics on, the MFD shows two pages: Databases, then Envelope of Safety. Press ENT or the rightmost softkey on each. If you load with the avionics already running, neither shows.
 
 1. Mixture full rich, power lever open about 1/4 inch.
 2. **Cold engine:** hold PRIME for 2 seconds, or up to 15 at 20 °F. **Warm engine:** no prime.
@@ -136,7 +138,9 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 
 | Feature | What it does | From |
 |---|---|---|
-| TO/GA | The autopilot stays on in a go-around. Be ready to fly by hand the first time | N |
+| TO/GA on the ground | TO shows for both modes, wings level and nose up. Then press HDG or NAV, and FLC: they show in white and take over at 400 ft AGL | N |
+| TO/GA in the air | GA shows for both modes and the autopilot stays on. With an approach loaded, it also starts the missed approach, and GPS can replace GA on the left. Be ready to fly by hand the first time | N |
+| ROL and PIT after TO/GA | The pitch wheel returns you to pitch and roll hold. So does a second press of the button. Two signals within half a second count as one press | N |
 | LVL | Engages the autopilot, levels both axes and clears armed modes. Won't engage during a stall warning | N |
 | Underspeed protection | In VS, VNAV, PIT and FLC it holds MINSPD. In ALT, GS, GP and TO/GA it levels the wings and gives up altitude for airspeed at the stall warning until you add power | N |
 | Overspeed protection | Raises the nose at 185 KIAS or Mach .42 | N |
@@ -192,6 +196,7 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 | Circuit Breakers page | See Electrical system above | N |
 | Hardware Check page | Engine, Breakers, Hardware. Shows what your switches send, the fuel pump position, brake travel and the RPM drop on each magneto | N |
 | Mag Fix | On the same page. The simulator treats left and right magneto as toggles, so some rotary switches stop the engine. With the fix on, L and R mean run on that magneto. Leave it off if you turn the key with the mouse | N |
+| Power-up pages | Databases, with expired data in yellow, then personal minimums from Cirrus's 2011 Flight Operations Manual. For simulation only | N |
 | Map pointer | Snaps to features; info, Direct-To, load and measure | S |
 | Airport and Nearest pages | Softkeys for airport, runway, frequency, approach, departure and arrival; nearest frequencies and user waypoints | S |
 | GPS Status page | Satellites and RAIM prediction. The satellite data is invented | S |
@@ -238,6 +243,8 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 | Setting | Controls |
 |---|---|
 | `goAroundKeepsAutopilot` | TO/GA leaves the autopilot on |
+| `togaModes` | Arming modes on the ground, the double-press guard, and the pitch wheel in TO and GA |
+| `startupPages` | The two power-up pages. Off: the simulator's single page |
 | `lvlKeyEngagesAutopilot` | LVL engages the autopilot |
 | `stabilizedApproachFix` | Stabilized approach corrections |
 | `esp` | The ESP softkey |
@@ -262,7 +269,7 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 | `electricalBuses` | Equipment going off when its bus is dead. Off: only pulled breakers switch it off |
 | `mfdDisplayBackup` | Full PFD on the MFD. Off, because it isn't verified on the SR22T |
 
-**Idle speed:** in `Community2024\sr22t-custom\SimObjects\Airplanes\asobo_sr22\presets\microsoft\sr22t_custom\config\engines.cfg`, edit the first value in `manifold_efficiency_table`, now 0.47. Lower it by 0.02 if idle is too fast, raise it by 0.02 if the engine runs rough. Keep the same number of digits and restart the simulator.
+**Idle speed:** in `Community2024\sr22t-custom\SimObjects\Airplanes\asobo_sr22\presets\microsoft\sr22t_custom\config\engines.cfg`, edit the first value in `manifold_efficiency_table`, now 0.44 and still on trial. Lower it by 0.02 if idle is too fast, raise it by 0.02 if the engine runs rough. Keep the same number of digits and restart the simulator.
 
 ## Optional: Companion app
 
@@ -285,6 +292,8 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 - **Estimates, not published figures:** ESP forces, fuel pump flow, vapor, flooding time, brake heating, idle setting, the extra stall margin with ice protection on, and engine temperatures between the published points.
 - **Electrical loads:** the chart is from about 2014, so newer LED lights draw less than shown. High boost, starter current, the diode drop, battery run-down and how two-feed units share their load are estimates. Radio transmit current isn't modeled. The landing light has no breaker because the airplane puts it on a fuse.
 - **Electrical switching:** breakers for the A/C, fans, trims, outlet, traffic and engine instruments change the amps only; the simulator has no circuit for them. A breaker shown in red is one the simulator kept on.
+- **Power-up pages:** the order and layout are our own, and the simulator only supplies dates for navigation data. An add-on that presses ENT once for you will stop at the second page.
+- **TO/GA:** arming modes on the ground follows the SR20's Perspective+ autopilot supplement, because the SR22T's was not available. The takeoff and go-around pitch angles are the simulator's.
 - **Fuel between flights:** there is one saved amount, whichever livery you fly. People and bags are not saved.
 - **Oxygen:** Mountain High publishes O2D2 use from 10,000 ft up; lower down, in D5 or N mode, it is an estimate. Flowmeter and PreciseFlow figures were read off charts. OXYGEN FAULT below 200 PSI is an estimate.
 - **TKS:** based on the SR22 supplement, because the SR22T's own was not available. Which breaker feeds which pump is an assumption.
@@ -298,7 +307,7 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 
 Open an issue on this project's GitHub page and include:
 
-- The version, such as 0.8.0
+- The version, such as 0.9.0
 - Your hardware: yoke or stick, throttle, pedals and any panel, or mouse and keyboard
 - What you did, what you expected and what happened
 - A screenshot. For switch or magneto problems, open Engine, Breakers, Hardware first and include that page
@@ -324,7 +333,7 @@ This package is built on other people's work:
 - **[SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod)** 1.0.1 by wazooda, CC BY-NC 4.0
 - Taxiway names © OpenStreetMap contributors, ODbL. Obstacles: FAA Digital Obstacle File. Center frequencies: FAA NASR subscription, December 24, 2026 cycle
 
-References: Cirrus SR22T POH 13772-007 Reissue A, Cirrus SR22/SR22T Wiring Manual chapter 91, GFC 700 supplement 13772-135, SR22 TKS supplement 13772-150, Precise Flight oxygen supplement 102NMAN0001 Rev. F, Mountain High EDS 2G manual 5MD20-0003-00 Rev. 1, Cirrus SR22T Engine Operations briefing, Garmin Perspective+ Pilot's Guide 190-02183-01 Rev. A.
+References: Cirrus SR22T POH 13772-007 Reissue A, Cirrus SR22/SR22T Wiring Manual chapter 91, GFC 700 supplements 13772-135 and 11934-S57 Revision 2, Cirrus Flight Operations Manual 23020-002, SR22 TKS supplement 13772-150, Precise Flight oxygen supplement 102NMAN0001 Rev. F, Mountain High EDS 2G manual 5MD20-0003-00 Rev. 1, Cirrus SR22T Engine Operations briefing, Garmin Perspective+ Pilot's Guide 190-02183-01 Rev. A.
 
 You may share and change this package for free under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Keep these credits and never sell it.
 

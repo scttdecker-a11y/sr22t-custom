@@ -38,9 +38,9 @@ max_castering_angle = 1.4835
 put(`${PRE}/config/engines.cfg`,`${CREDIT.replace('Values','Method')}\n${HEAD}
 [PISTON_ENGINE]
 ; Air passing the closed throttle : at full throttle. Only the first number is changed; full throttle stays 0.98.
-; SR22T POH p.4-15: idle 600 to 750 RPM. 0.47 is a first estimate, not yet flown.
+; SR22T POH p.4-15: idle 600 to 750 RPM. 0.44 is on trial. At 0.47: 650 RPM warm at Bend, 790 rich and 910 leaned at Portland, still warming up.
 ; Idle still too fast: lower it by 0.02. Engine runs rough or stops at idle: raise it by 0.02.
-manifold_efficiency_table = 0:0.47, 1:0.98
+manifold_efficiency_table = 0:0.44, 1:0.98
 `);
 put(`${PRE}/config/systems.cfg`,`${CREDIT}\n${HEAD}
 [BRAKES]
@@ -65,5 +65,5 @@ fs.copyFileSync(path.join(root,'licenses/NOTICE-SR20-Realism-Mod.txt'),path.join
 const walk=(d,b='')=>fs.readdirSync(path.join(d,b),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d,b+e.name+'/'):[b+e.name]);
 const content=walk(out).sort().map(p=>{const s=fs.statSync(path.join(out,p));return{path:p,size:s.size,date:Number(BigInt(Math.floor(s.mtimeMs))*10000n+116444736000000000n)}});
 fs.writeFileSync(path.join(out,'layout.json'),JSON.stringify({content},null,2)+'\n');
-fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({dependencies:[],content_type:'AIRCRAFT',title:'SR22T G6 Custom',manufacturer:'Cirrus',creator:'Private build; includes parts of SR20 Realism Mod by wazooda (CC BY-NC 4.0)',package_version:'0.8.0',minimum_game_version:'1.7.17',minimum_compatibility_version:'7.17.0.204',builder:'Microsoft Flight Simulator 2024',package_order_hint:'SIMOBJECTS',release_notes:{neutral:{LastUpdate:'0.8.0 Aircraft and avionics in one package',OlderHistory:''}}},null,2)+'\n');
+fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({dependencies:[],content_type:'AIRCRAFT',title:'SR22T G6 Custom',manufacturer:'Cirrus',creator:'Private build; includes parts of SR20 Realism Mod by wazooda (CC BY-NC 4.0)',package_version:'0.9.0',minimum_game_version:'1.7.17',minimum_compatibility_version:'7.17.0.204',builder:'Microsoft Flight Simulator 2024',package_order_hint:'SIMOBJECTS',release_notes:{neutral:{LastUpdate:'0.9.0 Aircraft and avionics in one package',OlderHistory:''}}},null,2)+'\n');
 console.log('aircraft',content.length,'files');

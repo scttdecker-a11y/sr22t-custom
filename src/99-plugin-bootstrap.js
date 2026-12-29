@@ -18,6 +18,7 @@
                 step('oxygen displays', function () { patchOxygenDisplays(component); });
                 step('fuel entry page', function () { patchFuelEntryPage(component); });
                 step('anti-ice panel', function () { patchAntiIcePanel(component); });
+                step('start pages', function () { patchStartupScreen(component); });
             };
         }
 
@@ -67,6 +68,7 @@
             step('failure engine', function () { installAvionicsFailureSystem(binder); });
             step('com display', function () { installNavComEnhancements(binder); });
             step('SR22T autopilot', installSr22tAutopilotFixes);
+            step('armed FLC on the PFD', installTakeoffArmDisplay);
             step('ESP', function () { installSr22tEsp(binder); });
             step('VNAV acknowledge', installVnavAcknowledge);
             step('speed protection', function () { installSpeedProtection(binder); });
