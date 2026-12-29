@@ -1,0 +1,8 @@
+{
+  "name": "sr22t-custom",
+  "private": true,
+  "type": "module",
+  "description": "SR22T Custom for MSFS 2024. The packages below are needed only to rebuild the tablet app (build-efb.mjs).",
+  "scripts": { "build": "node build.mjs && node build-efb.mjs && node build-aircraft.mjs && node build-package.mjs" },
+  "devDependencies": { "@microsoft/msfs-efb-api": "1.0.2", "esbuild": "0.28.2" }
+}

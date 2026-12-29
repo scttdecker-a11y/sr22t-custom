@@ -2,7 +2,7 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.10.0, early test version, shared as is.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.8.0. The VNAV descent, go-around, oxygen use and everything new since 0.9.0 have not been flown. Expect things to fix, and not every report may be fixed.
+**Status: 0.11.0, early test version, shared as is.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.8.0. The VNAV descent, go-around, oxygen use and everything new since 0.8.0 have not been flown. Expect things to fix, and not every report may be fixed.
 
 **Tested with:** a RealSimGear Cirrus Perspective panel, a Thrustmaster T.16000M stick with Thrustmaster pedals, and a Logitech G Saitek Pro Flight Throttle Quadrant. Other hardware, or a mouse and keyboard, should work but hasn't been tried.
 
@@ -57,9 +57,9 @@ In Settings, Controls, choose your device and search for these names:
 
 With the avionics on, the MFD shows two pages: Databases, then Envelope of Safety. Press ENT or the rightmost softkey on each. If you load with the avionics already running, neither shows.
 
-1. Mixture full rich, power lever open about 1/4 inch.
-2. **Cold engine:** hold PRIME for 2 seconds, or up to 15 at 20 °F. **Warm engine:** no prime.
-3. Start.
+1. Mixture full rich.
+2. **Cold engine:** fuel pump to PRIME for 3 seconds, then BOOST. Near freezing hold PRIME about 6 seconds, and 15 at 20 °F. **Warm engine:** straight to BOOST.
+3. Power lever open about 1/4 inch, start, and leave the pump on BOOST for the whole flight. You won't need PRIME again until the next cold start.
 
 With no prime, a cold engine won't fire for about 12 seconds of cranking. Too much prime floods it. To clear it: mixture lean, power lever fully open, crank, then mixture up as it fires. The simulator's automatic start skips all this.
 
@@ -91,7 +91,8 @@ You can also change fuel on the simulator's own weight page. Then press Sync on 
 | TIT and EGT | The stock airplane never calculates TIT. Now about 1,315 °F at full power and 1,715 °F at 30.2 in. and 19.3 GPH, matching readings published by Cirrus. The cyan target sits 50 to 75 °F below peak | N |
 | Cylinder bar colors | On the engine page and the strip beside the map: CHT white below 240 °F, green to 420, yellow to 460, red above. TIT red above 1,750 °F. Stock bars are always green | N |
 | Detonation limit | Starts at the 460 °F red line. Stock starts at 410 °F, below the yellow arc | N |
-| Fuel pump | BOOST adds about 1 GPH and HIGH BOOST/PRIME about 4. HIGH works only below 500 RPM, or at 24 in. and above from 10,000 ft up; otherwise you get BOOST | N |
+| Fuel pump, engine running | BOOST is the normal setting and gives the normal fuel flow. OFF takes away about 1 GPH. HIGH BOOST adds about 4, but works only at 24 in. and above from 10,000 ft up; otherwise you get BOOST | N |
+| Priming | With the engine stopped, PRIME shows about 11 GPH on the gauge with the power lever closed and 21 with it full forward. BOOST shows a quarter of that and never floods the engine | N |
 | Fuel vapor | Hot and high with the pump off, fuel flow can surge and drop. Use BOOST, or HIGH BOOST above 18,000 ft | N |
 | Priming and flooding | See [Your first start](#your-first-start) | N |
 | Fuel Management page | Engine, Fuel: tank levels, tank in use, time on tank, imbalance and fuel at destination. Tank Timer restarts the clock; Sync sets the totalizer to the tanks | N |
@@ -118,7 +119,8 @@ You can also change fuel on the simulator's own weight page. Then press Sync on 
 | Feature | What it does | From |
 |---|---|---|
 | Buses and loads | Both alternators, both batteries and the ten buses, connected as in the flight manual. Each switch adds its own load. The amps are from Cirrus's Circuit Load Chart for the SR22T with Perspective, measured in the airplane | N |
-| Circuit breakers | Engine, Breakers. Push the FMS knob, turn to select, ENT pulls or resets. Each breaker shows its amps and each bus its volts and amps. Pulling one switches the equipment off, unless a second breaker also feeds it | N |
+| Circuit breakers | Click them in the **SR22T Breakers** app on the simulator's tablet (EFB). Or on the MFD: Engine, Breakers, push the FMS knob, turn to select, ENT pulls or resets. Each breaker shows its amps and each bus its volts and amps. Pulling one switches the equipment off, unless a second breaker also feeds it | N |
+| Breakers and the displays | ENGINE INSTR puts red X's on the engine, fuel and electrical readings. FUEL QTY does it to the tank gauges only. Pulling both ADAHRS fails attitude, heading, airspeed and altitude, and the autopilot drops off; one alone changes nothing | N, W, S |
 | Failures | Lose ALT 2 and ALT 1 carries everything. Lose ALT 1 and Battery 1 carries its loads. Lose both and the batteries run down, main buses first and essential bus later. Equipment on a dead bus switches off | N |
 | Alternator and battery gauges | Normal volts are about M1 28.0, M2 28.8 and ESS 28.1. In cruise with no landing light or pitot heat, expect about 5 A on ALT 1 and 25 to 30 A on ALT 2 | N |
 | Electrical alerts | ALT 1 or ALT 2 after 20 seconds of low output. M BUS and ESS BUS follow the calculated volts | N |
@@ -146,7 +148,7 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 | Underspeed protection | In VS, VNAV, PIT and FLC it holds MINSPD. In ALT, GS, GP and TO/GA it levels the wings and gives up altitude for airspeed at the stall warning until you add power | N |
 | Overspeed protection | Raises the nose at 185 KIAS or Mach .42 | N |
 | MINSPD | Flashes at 80 KIAS clean, 76 at 50% flaps, 70 at 100% (85 and 81 with ice protection on) | N |
-| ESP | AUX, System Setup, ESP. Autopilot off, it pushes back past 45° bank, 17.5° up, 15.5° down, 200 KIAS or at the stall warning. Off below 150 ft AGL. Starts off and remembers your choice | N |
+| ESP | AUX, System Setup, ESP. Autopilot off, it pushes back past 45° bank, 17.5° up, 15.5° down, 200 KIAS or at the stall warning. White bars mark 45° on the roll scale while it is armed. Inactive below 150 ft AGL. On at every power-up; the softkey turns it off until the next one, for steep turns and stalls | N, W |
 | Automatic LVL | Engages if ESP has worked for 20 of the last 40 seconds | N |
 | Hypoxia check | Autopilot on above 14,900 ft with no key pressed: ARE YOU ALERT?, then an alert, then a descent to 14,000 and 12,500 ft. Any softkey or knob resets it before the descent. It does not look at terrain | N |
 | Disconnect colors | AP flashes yellow for 5 seconds if you did it, red and white until you press disconnect if the system did | W |
@@ -241,6 +243,7 @@ These are new, or corrected to match the POH. The messages from ALTITUDE SEL to 
 | VNAV ALT SEL | Within a minute of TOD with the selected altitude less than 75 ft below you |
 | VNAV NOT ARMED | Within a minute of TOD with VNV off |
 | PITOT HEAT FAIL | Switched on without power, such as a pulled breaker |
+| ESP OFF | You turned ESP off |
 | PFD FAN FAIL, MFD FAN FAIL | The cooling fan's breaker is pulled or its bus is dead |
 | TIMER EXPIRD | The PFD countdown reached zero, with a voice in the custom aircraft |
 | SFC WATCH INHIB | SurfaceWatch alerts are inhibited |
@@ -262,7 +265,7 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 | `startupPages` | The two power-up pages. Off: the simulator's single page |
 | `lvlKeyEngagesAutopilot` | LVL engages the autopilot |
 | `stabilizedApproachFix` | Stabilized approach corrections |
-| `esp` | The ESP softkey |
+| `esp` | ESP and its softkey |
 | `vnavDescentAcknowledge` | Confirming a VNAV descent within 5 minutes of TOD. Off: it starts by itself |
 | `sr20Features` | TAWS-B, SurfaceWatch, SafeTaxi, obstacles and iPad plans |
 | `tawsAlerts` | Simple terrain alerts, used only if `sr20Features` is off |
@@ -271,7 +274,8 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 | `minSpdAnnunciation`, `underspeedProtection`, `overspeedProtection` | Speed protection |
 | `hypoxiaRecognition` | The hypoxia check |
 | `mapOverlays` | Vertical display, fuel ring and glide ring |
-| `systemPages`, `hardwarePage` | Breaker and fuel pages; hardware page |
+| `systemPages`, `hardwarePage` | Breaker and fuel pages and the tablet's breaker panel; hardware page |
+| `breakerEffects` | Red X's from the ENGINE INSTR, FUEL QTY and ADAHRS breakers |
 | `lowAltAnnunciation` | LOW ALT |
 | `alertCorrections` | The corrected stock alerts |
 | `oxygenModel` | Oxygen use, the Oxygen page and OXYGEN QTY |
@@ -306,14 +310,15 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 
 - **Estimates, not published figures:** ESP forces, fuel pump flow, vapor, flooding time, brake heating, idle setting, the extra stall margin with ice protection on, and engine temperatures between the published points.
 - **Electrical loads:** the chart is from about 2014, so newer LED lights draw less than shown. High boost, starter current, the diode drop, battery run-down and how two-feed units share their load are estimates. Radio transmit current isn't modeled. The landing light has no breaker because the airplane puts it on a fuse.
-- **Electrical switching:** breakers for the A/C, fans, trims, outlet, traffic and engine instruments change the amps only; the simulator has no circuit for them. A breaker shown in red is one the simulator kept on.
+- **Electrical switching:** breakers for the A/C, fans, trims, outlet and traffic change the amps only; the simulator has no circuit for them. A breaker shown in red is one the simulator kept on.
 - **Power-up pages:** the order and layout are our own, and the simulator only supplies dates for navigation data. An add-on that presses ENT once for you will stop at the second page.
 - **Reminder messages:** the texts are Garmin's, but the delays and margins are wazooda's choices. He says heading bug sync isn't fully flight-tested.
 - **TO/GA:** arming modes on the ground follows the SR20's Perspective+ autopilot supplement, because the SR22T's was not available. The 10° takeoff pitch is the simulator's. The 7° go-around pitch comes from the SR20 Realism Mod; one Cirrus training site gives 7.5°.
 - **Fuel between flights:** there is one saved amount, whichever livery you fly. People and bags are not saved.
 - **Oxygen:** Mountain High publishes O2D2 use from 10,000 ft up; lower down, in D5 or N mode, it is an estimate. Flowmeter and PreciseFlow figures were read off charts. OXYGEN FAULT below 200 PSI is an estimate.
 - **TKS:** based on the SR22 supplement, because the SR22T's own was not available. Which breaker feeds which pump is an assumption.
-- **ESP:** holding the disconnect button to interrupt it isn't modeled. Once switched on, your controls pass through the avionics until you reload the flight.
+- **ESP:** holding the disconnect button to interrupt it isn't modeled. Your pitch and roll controls pass through the avionics from the moment the flight loads, so do the full and free controls check before takeoff.
+- **Tablet breaker panel:** it needs the MFD running. The app icon also shows in other airplanes, where the panel stays grey. With the FUEL QTY or ENGINE INSTR breaker out, the low fuel alerts still work from the simulator's tanks.
 - **Avionics failures:** slavadon's failure engine is included, but there is no panel here to trigger failures.
 - **Glide ring:** assumes no wind and, without the Companion app, flat ground below you.
 
@@ -323,7 +328,7 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 
 Open an issue on this project's GitHub page and include:
 
-- The version, such as 0.10.0
+- The version, such as 0.11.0
 - Your hardware: yoke or stick, throttle, pedals and any panel, or mouse and keyboard
 - What you did, what you expected and what happened
 - A screenshot. For switch or magneto problems, open Engine, Breakers, Hardware first and include that page
@@ -347,6 +352,7 @@ This package is built on other people's work:
 
 - **[msfs-g1000nxi-enhancements](https://github.com/slavadon/msfs-g1000nxi-enhancements)** 2.2.12 by slavadon and contributors, MIT license
 - **[SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod)** 1.0.1 by wazooda, CC BY-NC 4.0
+- The tablet app includes Microsoft and Asobo's EFB library and two small libraries, MIT license (see NOTICE-tablet-app.txt)
 - Taxiway names © OpenStreetMap contributors, ODbL. Obstacles: FAA Digital Obstacle File. Center frequencies: FAA NASR subscription, December 24, 2026 cycle
 
 References: Cirrus SR22T POH 13772-007 Reissue A, Cirrus SR22/SR22T Wiring Manual chapter 91, GFC 700 supplements 13772-135 and 11934-S57 Revision 2, Cirrus Flight Operations Manual 23020-002, SR22 TKS supplement 13772-150, Precise Flight oxygen supplement 102NMAN0001 Rev. F, Mountain High EDS 2G manual 5MD20-0003-00 Rev. 1, Cirrus SR22T Engine Operations briefing, Garmin Perspective+ Pilot's Guide 190-02183-01 Rev. A.

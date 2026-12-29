@@ -266,7 +266,7 @@
                         failureRuntime.cachedSlowVars = slow;
                     }
                     const sv = failureRuntime.cachedSlowVars;
-                    rawLruMask = Math.max(0, Math.floor(priLru || sv.legLru || 0));
+                    rawLruMask = Math.max(0, Math.floor(priLru || sv.legLru || 0)) | breakerLruMask();   // pulled breakers, module 49
                     legGps1 = sv.legGps1;
                     legGps2 = sv.legGps2;
                     legWaas = sv.legWaas;

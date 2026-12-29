@@ -12,6 +12,6 @@ P.fuelF=40;const SW='GENERAL ENG FUEL PUMP SWITCH EX1:1';
 for(const [n,map,lever,air] of [['leaned cruise 30 in',30,.5,17.6],['leaned cruise 24 in',24,.45,15],['rich cruise 30 in',30,1,20],['takeoff 36 in, full rich',36,1,25.4],['36 in, lever 95%',36,.95,25.4],['idle',12,1,2.6]]){
  S[SW]=0;const a=sim(map,lever,air,20);S[SW]=2;const b=sim(map,lever,air,20);S[SW]=1;const p=sim(map,lever,air,20);S[SW]=0;const z=sim(map,lever,air,20);
  console.log(n.padEnd(26),'OFF',a.toFixed(1),'BOOST',b.toFixed(1),'PRIME',p.toFixed(1),'OFF',z.toFixed(1));
- assert(Math.abs(z-a)<.05);if(a>12)assert(Math.abs(b-a-1)<.12,'one more GPH');else assert(b>a&&b-a<.6);assert(Math.abs(p-b)<.05,'PRIME is locked out to BOOST');}
+ assert(Math.abs(z-a)<.05);if(a>11)assert(Math.abs(b-a-1)<.12,'one more GPH');else assert(b>a&&b-a<.6);assert(Math.abs(p-b)<.05,'PRIME is locked out to BOOST');}
 S[SW]=1;const hi=sim(30,.5,17.6,20,20000);S[SW]=0;const off=sim(30,.5,17.6,20,8000);console.log('HIGH BOOST at 20,000 ft: +',(hi-off).toFixed(1));assert(hi-off>3&&hi-off<5);
 console.log('PASS pump flow in cruise');process.exit(0);

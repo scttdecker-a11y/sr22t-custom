@@ -86,6 +86,9 @@
             step('fuel and TKS carry over', function () { installFluidKeeper(binder); });
             step('electrical model', function () { installElectricalModel(binder); });
             step('electrical guard', function () { installElectricalGuard(binder); });
+            step('breaker effects', function () { installBreakerEffects(binder); });
+            step('breaker link', function () { installBreakerLink(binder); });
+            step('ESP marks', function () { installEspMarks(binder); });
             step('CDI startup', function () { installCdiStartup(binder); });
             step('magneto switch', function () { installMagSwitch(binder); });
             safeSetSimVar('L:SR22T_CUSTOM_ALIVE', 'Number', 1);

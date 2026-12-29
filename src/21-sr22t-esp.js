@@ -3,10 +3,10 @@
     // force ranges and automatic LVL: Perspective+ Pilot's Guide 190-02183-01 Rev A, pp. 454 and 516-519.
     // Force levels are not in the supplement; 0.6 of full control travel at the maximum-force point is an estimate.
 
-    const ESP_ON_KEY = 'SR22T_CUSTOM_ESP_ON';
     const ESP_MAX_FORCE = 0.6;
     let espSystem = null;
-    let espEnabled = false;
+    let espEnabled = false;     // set at every power-up; the softkey holds only until the next one
+    let espItem = null;         // the softkey
     let espInputManager = null;
 
     function espReadData(data) {
@@ -37,10 +37,12 @@
             pitchAxisForceRate: 0.4, rollAxisForceRate: 0.4,
             engagementTimeWindow: 40
         });
-        esp.addModule(new gs.EspRollModule('roll', {
+        const roll = new gs.EspRollModule('roll', {
             engageRoll: 45, engageRollLimit: 75, disengageRoll: 30,
             getForceToApply: function (d) { return -Math.sign(d.roll) * ramp(Math.abs(d.roll), 30, 50); }
-        }));
+        });
+        esp.addModule(roll);
+        esp.sr22tRoll = roll;
         esp.addModule(new gs.EspPitchModule('pitch-up', {
             exceedDirection: 'up', engagePitch: -17.5, disengagePitch: -12.5,
             getForceToApply: function (d) { return ramp(-d.pitch, 12.5, 22.5); }
@@ -80,10 +82,18 @@
         espSystem = esp;
 
         const sub = binder.bus.getSubscriber();
-        let autoLvlDone = false;
+        let autoLvlDone = false, powered = true, state = -1;
+        const publishState = function (v) { if (v !== state) { state = v; safeSetSimVar('L:SR22T_ESP_STATE', 'Number', v); } };
         sub.on('simTimeHiFreq').handle(function (t) {
-            if (!espEnabled) return;
+            // GFC 700 supplement: ESP comes back on at the next system power-up.
+            const on = simNum('CIRCUIT ON:39', 'bool') > 0;
+            if (on && !powered && !espEnabled) setEsp(binder.bus, true);
+            powered = on;
+            if (!espEnabled) { publishState(0); return; }
             espReadData(provider.data);
+            // No servos, or no attitude and air data: nothing to push with or go by.
+            provider.data.isArmingInhibited = isBreakerPulled('AP SERVOS') || !!(electrical && electrical.active && !electrical.powered('AP SERVOS'));
+            if (shownEffects() & FX.ADAHRS) provider.data.isAttitudeValid = provider.data.isAirspeedValid = false;
             provider.data.simTime = t;
             esp.update();
             // Guide p. 454: LVL engages by itself once ESP has been active for half of the last 40 seconds.
@@ -94,11 +104,17 @@
                 safeSetSimVar('L:SR20_ESP_AUTO_LVL', 'Number', simNum('L:SR20_ESP_AUTO_LVL', 'number') + 1);   // "Engaging autopilot"
                 SimVar.SetSimVarValue('K:AP_WING_LEVELER_ON', 'number', 0);
             }
+            publishState(esp.operatingMode.get() !== gs.EspOperatingMode.Armed ? 0 : !esp.sr22tRoll.isEngaged() ? 1 : provider.data.roll > 0 ? 2 : 3);
             safeSetSimVar('L:SR22T_CUSTOM_ESP_ACTIVE', 'Number', Math.abs(esp.pitchAxisForce.get()) + Math.abs(esp.rollAxisForce.get()) > 0.01 ? 1 : 0);
         });
 
-        espEnabled = persistReadRaw(ESP_ON_KEY) === '1';
-        applyEspEnabled(binder.bus);
+        setEsp(binder.bus, true);
+    }
+
+    function setEsp(bus, on) {
+        espEnabled = on;
+        applyEspEnabled(bus);
+        if (espItem) espItem.value.set(on);
     }
 
     function applyEspEnabled(bus) {
@@ -107,7 +123,7 @@
         if (!espEnabled) {
             espReleaseControls();
         } else if (!espInputManager) {
-            // Pitch and roll inputs are only routed through this module once ESP has been switched on.
+            // From here on the simulator's pitch and roll inputs pass through this object, which adds the ESP force.
             espInputManager = new window.garminsdk.EspControlInputManager(bus, { pitchAxisForce: espSystem.pitchAxisForce, rollAxisForce: espSystem.rollAxisForce });
             espInputManager.init();
         }
@@ -124,10 +140,6 @@
     function wireEspSoftkey(menuSystem, bus) {
         const menu = menuSystem.getMenu('systemsetup-root');
         if (!espSystem || !menu) return;
-        menu.addItem(6, 'ESP', function () {
-            espEnabled = !espEnabled;
-            persistWriteRaw(ESP_ON_KEY, espEnabled ? '1' : '0');
-            applyEspEnabled(bus);
-            menu.getItem(6).value.set(espEnabled);
-        }, espEnabled);
+        menu.addItem(6, 'ESP', function () { setEsp(bus, !espEnabled); }, espEnabled);
+        espItem = menu.getItem(6);
     }

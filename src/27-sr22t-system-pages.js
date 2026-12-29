@@ -136,13 +136,21 @@
                         return '<div class="sr22t-grp"><b class="sr22t-bus' + (E1 && bv < ELEC.liveV ? ' dead' : '') + '"><span>' + g[0] + '</span><span>' + (E1 ? bv.toFixed(1) + 'V ' + (E1.busA[g[0]] || 0).toFixed(1) + 'A' : '') + '</span></b>' + panel.breakers.map(function (b, i) {
                             if (b.col !== ci || b.group !== gi) return '';
                             const amps = E1 && E1.amps[b.name], dark = E1 && !b.pulled && bv < ELEC.liveV, stuck = E1 && E1.control && E1.circuitsOf(b.name).some(E1.control.failed);
-                            return '<div class="sr22t-cb ' + (stuck ? 'fail' : dark ? 'none' : '') + (b.pulled ? ' pulled' : '') + (cursor && i === this.sel ? ' sel' : '') + '"><i>' + (b.amps === null ? '' : b.amps) + '</i>' + '<span>' + b.name.replace('&', '&amp;') + '</span><em>' + (amps >= 0.05 ? amps.toFixed(1) : '') + '</em></div>';
+                            return '<div class="sr22t-cb ' + (stuck ? 'fail' : dark ? 'none' : '') + (b.pulled ? ' pulled' : '') + (cursor && i === this.sel ? ' sel' : '') + '" data-cb="' + i + '"><i>' + (b.amps === null ? '' : b.amps) + '</i>' + '<span>' + b.name.replace('&', '&amp;') + '</span><em>' + (amps >= 0.05 ? amps.toFixed(1) : '') + '</em></div>';
                         }, this).join('') + '</div>';
                     }, this).join('') + '</div>';
                 }, this).join('');
                 const n = panel.breakers.filter(function (b) { return b.pulled; }).length;
                 this.body.instance.innerHTML = '<div class="sr22t-cols">' + cols + '</div><div class="sr22t-foot"><b>' + (panel.message || (n ? n + ' pulled' : 'All in')) +
-                    '</b> &nbsp; ' + elecSummary() + '<br>FMS CRSR: select &nbsp; ENT: pull / reset &nbsp; Grey: bus is dead &nbsp; Red: the simulator kept it on</div>';
+                    '</b> &nbsp; ' + elecSummary() + '<br>Pull or reset: Breakers app on the tablet, or FMS CRSR and ENT &nbsp; Grey: bus is dead &nbsp; Red: the simulator kept it on</div>';
+            }
+            onAfterRender() {
+                super.onAfterRender.apply(this, arguments);
+                // The page is redrawn every second, so the click is caught on the page itself and on the way down.
+                this.body.instance.addEventListener('mousedown', function (e) {
+                    const cap = e.target && e.target.closest && e.target.closest('[data-cb]');
+                    if (cap) panel.toggle(panel.breakers[Number(cap.getAttribute('data-cb'))]);
+                });
             }
             move(step, column) {
                 const list = panel.breakers;
@@ -174,6 +182,7 @@
         class FuelPage extends Sr22tPage {
             constructor(props) { super(props); this.menuName = 'sr22t-fuel-mgmt'; this._title.set('Aux \u2013 Fuel Management'); }
             draw() {
+                const lost = shownEffects(), noQty = lost & (FX.ENGINE | FX.FUEL_QTY), gal = function (v) { return noQty ? '__._' : v.toFixed(1); };
                 const q = tankQty(), total = q[0] + q[1], rem = simNum('L:WT1000_Fuel_GalRemaining', 'gallons'), used = simNum('L:WT1000_Fuel_GalBurned', 'gallons');
                 const gph = simNum('ENG FUEL FLOW GPH:1', 'gallons per hour'), gs = simNum('GROUND VELOCITY', 'knots');
                 const hm = function (h) { return !isFinite(h) || h < 0 ? '__:__' : Math.floor(h + 1e-6) + ':' + String(Math.floor((h + 1e-6) % 1 * 60)).padStart(2, '0'); };
@@ -182,15 +191,15 @@
                 const line = function (l, v, cls) { return '<div class="sr22t-line"><span>' + l + '</span><span class="' + (cls || '') + '">' + v + '</span></div>'; };
                 const tank = function (name, v, on) {
                     const c = v < 1 ? '#ff3030' : v <= FUEL.lowTank ? '#ffff00' : '#00c000', pct = function (g) { return 100 * Math.min(g, FUEL.usablePerTank) / FUEL.usablePerTank; };
-                    return '<div class="sr22t-tank"><div>' + name + '</div><div class="s">' + (on ? 'FEEDING ENGINE' : '') + '</div><div class="sr22t-bar"><div style="height:' + pct(Math.max(v, 0)).toFixed(1) + '%;background:' + c + '"></div>' +
-                        [0, 14, 30, 46].map(function (g) { return '<span style="bottom:' + pct(g) + '%">' + g + '</span>'; }).join('') + '</div><div class="q">' + v.toFixed(1) + '</div><div>GAL</div></div>';
+                    return '<div class="sr22t-tank"><div>' + name + '</div><div class="s">' + (on ? 'FEEDING ENGINE' : '') + '</div><div class="sr22t-bar"><div style="height:' + (noQty ? 0 : pct(Math.max(v, 0))).toFixed(1) + '%;background:' + c + '"></div>' +
+                        [0, 14, 30, 46].map(function (g) { return '<span style="bottom:' + pct(g) + '%">' + g + '</span>'; }).join('') + '</div><div class="q">' + gal(v) + '</div><div>GAL</div></div>';
                 };
                 const box = function (t, inner) { return '<div class="sr22t-grp"><b>' + t + '</b>' + inner + '</div>'; };
-                const adv = fuelAdvice(q[0], q[1], tanks.tank), gap = rem - total;
+                const adv = noQty ? null : fuelAdvice(q[0], q[1], tanks.tank), gap = noQty ? 0 : rem - total;
                 this.body.instance.innerHTML = '<div class="sr22t-fuel"><div class="sr22t-tanks">' + tank('LEFT', q[0], tanks.tank === 'L') + tank('RIGHT', q[1], tanks.tank === 'R') + '</div><div class="sr22t-fr">' +
-                    box('Tanks (sensed)', line('Total', total.toFixed(1) + ' GAL', band(total)) + line('Imbalance (max 10)', Math.abs(q[0] - q[1]).toFixed(1) + ' GAL', adv ? adv.level : 'green')) +
+                    box('Tanks (sensed)', line('Total', gal(total) + ' GAL', noQty ? '' : band(total)) + line('Imbalance (max 10)', gal(Math.abs(q[0] - q[1])) + ' GAL', noQty ? '' : adv ? adv.level : 'green')) +
                     box('Current tank', line('Tank', tanks.tank ? (tanks.tank === 'L' ? 'LEFT' : 'RIGHT') : '____') + line('Time on tank', tanks.tank ? hm(tanks.seconds / 3600) : '__:__') + line('Used from tank', tanks.tank ? tanks.used.toFixed(1) + ' GAL' : '__._ GAL')) +
-                    box('Totalizer', line('Flow', gph.toFixed(1) + ' GPH') + line('Used', used.toFixed(1) + ' GAL') + line('Remaining', rem.toFixed(1) + ' GAL', band(rem)) + line('Time remaining', hm(gph > 1 ? rem / gph : NaN)) +
+                    box('Totalizer', line('Flow', (lost & FX.ENGINE ? '__._' : gph.toFixed(1)) + ' GPH') + line('Used', used.toFixed(1) + ' GAL') + line('Remaining', rem.toFixed(1) + ' GAL', band(rem)) + line('Time remaining', hm(gph > 1 ? rem / gph : NaN)) +
                         line('Range', gph > 1 && gs > 30 ? Math.round(rem / gph * gs) + ' NM' : '____ NM') + line('Fuel at destination', isFinite(atDest) && gph > 1 ? atDest.toFixed(1) + ' GAL' : '__._ GAL', isFinite(atDest) && gph > 1 ? band(atDest) : '')) +
                     '<div class="sr22t-adv">' + (adv ? '<div class="' + adv.level + '">' + adv.text + '</div><div>' + adv.action + '</div>' : fluids && fluids.note ? '<div>' + fluids.note + '</div>' + (fluids.canUndo() ? '<div>Sim Fuel goes back to the simulator\u2019s load</div>' : '') : Math.abs(gap) > 3 ? '<div class="amber">Totalizer and tanks differ by ' + Math.abs(gap).toFixed(1) + ' GAL</div><div>Sync sets the totalizer to the tanks</div>' : '') + '</div></div></div>';
             }

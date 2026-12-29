@@ -5,11 +5,11 @@
     if (isMfdContext && (SR22T_CFG.reminderMessages || SR22T_CFG.headingSync || SR22T_CFG.sr20Fixes)) (function (msfsSdk, msfsWtg1000, msfsGarminsdk) {
     try {
     const sr22tPfdPower = function () { return SimVar.GetSimVarValue('CIRCUIT ON:39', 'Bool') || SimVar.GetSimVarValue('CIRCUIT AVIONICS ON', 'Bool') ? 1 : 0; };
-    /** New: equipment without power, from the electrical model. The breaker panel exists on the MFD only. */
+    /** New: equipment without power, from the electrical model, and ESP selected off. The breaker panel exists on the MFD only. */
     const sr22tEquipmentBits = function () {
         const dead = function (n) { return electrical && electrical.active ? !electrical.powered(n) : isBreakerPulled(n); };
         const pitotOn = SimVar.GetSimVarValue('PITOT HEAT SWITCH:1', 'Bool');
-        return (pitotOn && dead('PITOT HEAT') ? 64 : 0) | (dead('AVIONICS FAN 1') ? 128 : 0) | (dead('AVIONICS FAN 2') ? 256 : 0);
+        return (pitotOn && dead('PITOT HEAT') ? 64 : 0) | (dead('AVIONICS FAN 1') ? 128 : 0) | (dead('AVIONICS FAN 2') ? 256 : 0) | (espSystem && !espEnabled ? 512 : 0);
     };
     const Sr20AfcsMsgRules = {
         BIT: { ALT_CLIMB: 1, ALT_DESC: 2, COURSE: 4, VNAV_ALTSEL: 8, VNAV_NOTARM: 16, LOW_ALT: 32 },

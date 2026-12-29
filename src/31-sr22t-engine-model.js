@@ -28,8 +28,10 @@
     }
 
     // ---- Fuel pump ----
-    // POH 7-41, 4-11, 4-12, and the vapor notes in section 4; NTSB AIR-22-04. Flow amounts and vapor thresholds are estimates.
-    const PUMP = { boostGph: 1, highGph: 4, boostPsi: 1.3, highPsi: 4 };
+    // POH 7-41, 4-11, 4-12, and the vapor notes in section 4; NTSB AIR-22-04. Flow amounts and vapor thresholds are estimates, except primeGph.
+    // BOOST is the normal setting, on from start to shutdown: the simulator's own flow is taken as the flow with BOOST on, OFF gives a little
+    // less and HIGH more. primeGph: NTSB data for N821SG shows 21.4 GPH before engine start with the pump in HIGH BOOST/PRIME.
+    const PUMP = { offGph: -1, highGph: 4, boostPsi: 1.3, highPsi: 4, primeGph: 21.4, boostDry: 0.25 };
 
     /** Pump speed, 0 off / 1 BOOST / 2 HIGH BOOST, from the switch (0 off, 1 HIGH BOOST/PRIME, 2 BOOST). The lockout relay limits HIGH to BOOST. */
     function pumpOutput(sw, powered, rpm, mapInHg, pressAlt) {
@@ -43,7 +45,7 @@
         return Math.min(Math.max(-margin / 1.5, 0), 1);
     }
     /** Seconds of PRIME before the engine will fire, by cylinder temperature. POH: 2 s normally, 15 s at 20 F; it fires a little before that. */
-    const primeNeeded = function (chtF) { return lerpTable([[0, 12], [20, 9], [32, 6], [45, 3], [70, 1.2], [100, 0.5], [140, 0]], chtF); };
+    const primeNeeded = function (chtF) { return lerpTable([[0, 12], [20, 9], [32, 5], [45, 2.5], [70, 1.2], [100, 0.3], [120, 0]], chtF); };
 
     /**
      * Mixture change that gives a wanted fuel flow change. The simulator's fuel/air ratio is a line that does not pass
@@ -66,7 +68,7 @@
             if (s.running) {
                 m.charge = 0;
                 m.vapor = s.rpm > 500 ? vaporSeverity(m.fuelF, s.ambientPsi, m.pump) : 0;
-                const add = (m.pump === 2 ? PUMP.highGph : m.pump === 1 ? PUMP.boostGph : 0) * Math.min(s.ff / 12, 1);
+                const add = (m.pump === 2 ? PUMP.highGph : m.pump === 1 ? 0 : PUMP.offGph) * Math.min(s.ff / 12, 1);
                 const wave = 0.5 + 0.25 * Math.sin(s.time * 1.9) + 0.25 * Math.sin(s.time * 0.73 + 1);
                 m.flow = (s.ff > 1 ? s.ff / (s.ff - add) : 1) * (1 - m.vapor * (0.2 + 0.25 * wave));   // s.ff already includes the added flow
                 m.mult = mixtureFor(m.flow, Math.min(s.command || s.mixture, 1));
@@ -75,8 +77,8 @@
             // Engine stopped or cranking: count the fuel that reaches the intake.
             const cranking = s.starter && s.rpm < 600;
             if (m.pump && s.mixture > 0.05) {
-                m.charge += dt * s.mixture * (m.pump === 2 ? 1 : 0.15);
-                m.dryFlow = s.mixture * (m.pump === 2 ? 4 + 14 * s.throttle : 0.8 + 3 * s.throttle);
+                m.charge += dt * s.mixture * (m.pump === 2 ? 1 : 0.06);   // BOOST left on never floods it
+                m.dryFlow = s.mixture * PUMP.primeGph * (0.5 + 0.5 * s.throttle) * (m.pump === 2 ? 1 : PUMP.boostDry);   // the throttle position effect is an estimate
             }
             const need = primeNeeded(s.chtF), flood = need * 2 + 6;
             if (cranking) m.charge += dt * (s.mixture > 0.05 ? 0.1 : s.throttle > 0.5 ? -1.5 : -0.3);

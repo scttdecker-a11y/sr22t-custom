@@ -84,9 +84,8 @@ boost pump; twelve-bus rewiring of the simulator.
 
 **Not included, could be added:**
 - Pushing the stick past a set force disconnects the autopilot
-- ENGINE INSTR and FUEL QTY breakers blank their readings; both ADAHRS breakers fail the attitude and air data
-- A clickable breaker panel in the simulator's toolbar
-- ESP: white marks at 45 degrees on the roll scale, on at every power-up, ESP OFF, DEGRADE and FAIL messages
+- The breaker panel in the simulator's toolbar as well; it is on the tablet since 0.11.0
+- ESP DEGRADE and ESP FAIL messages
 - Navigraph charts: the Full SCN softkey
 - Voice control of softkeys through VoiceAttack
 

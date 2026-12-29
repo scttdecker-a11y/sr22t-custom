@@ -17,7 +17,7 @@ const pk=Math.max(...sweep.map(x=>x[1])),cy=at(2500,30.7,18.3,30).tit;console.lo
 const pk24=Math.max(...[14,15,16,16.5,17,18].map(f=>at(2500,24.1,f,30).tit)),c24=at(2500,24.1,15.6,30).tit;console.log('24.1in cyan',c24,'peak',pk24);assert(pk24-c24>=40&&pk24-c24<=75);assert(at(2500,34,24,59).tit>1750,'leaning hard at high power gives a TIT warning');
 console.log('PASS exhaust temperatures at the recorded points, 50-75 F lean of peak at the cyan target');
 // ---- pump: running
-S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=2;at(2480,36,38,59);assert.equal(P.pump,1);near((P.flow-1)*38,1,.08,'BOOST');
+S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=2;at(2480,36,38,59);assert.equal(P.pump,1);near(P.flow,1,.001,'BOOST is the normal flow');S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=0;run(1);near((P.flow-1)*38,-1,.08,'OFF gives 1 GPH less');
 S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=1;S['PRESSURE ALTITUDE']=5000;run(1);assert.equal(P.pump,1,'lockout below 10,000 ft');S['PRESSURE ALTITUDE']=12000;run(1);assert.equal(P.pump,2);S['RECIP ENG MANIFOLD PRESSURE:1']=20;run(1);assert.equal(P.pump,1,'lockout below 24 in');
 S['RECIP ENG MANIFOLD PRESSURE:1']=36;run(1);console.log('HIGH BOOST at full rich: gauge adds',S['L:SR22T_FF_EXTRA']);assert(38+S['L:SR22T_FF_EXTRA']>41,'over-rich at full power trips the FUEL FLOW limit');
 let shown;e.bus.getSubscriber().on('fuel_flow_total').handle(v=>shown=v);const ep=new sdk.EISPublisher(e.bus);ep.startPublish();ep.onUpdate();near(shown,38+S['L:SR22T_FF_EXTRA'],.01,'gauge');
@@ -31,9 +31,13 @@ const stop=(cht)=>{Object.assign(S,{'GENERAL ENG COMBUSTION:1':0,'GENERAL ENG RP
 const prime=s=>{S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=1;run(s);const ff=S['L:SR22T_FF_EXTRA'];S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=0;return ff};
 const crank=(max,lean)=>{ecu.inputMixture.set(lean?0:16384);S['GENERAL ENG THROTTLE LEVER POSITION:1']=lean?1:.05;Object.assign(S,{'GENERAL ENG STARTER:1':1,'GENERAL ENG RPM:1':150});for(let t=0;t<max;t+=.5){run(.5);if(P.mult>0)return t}return null};
 stop(65);let c=crank(8);console.log('cold, no prime: fires after',c,P.blocked);assert.equal(c,null);assert.equal(ecu.outputMixture.get(),0,'no fuel to the cylinders');
-stop(65);const pf=prime(2);console.log('prime flow on gauge',pf);assert(pf>3);assert.equal(crank(3),0,'2 s prime starts it');assert(ecu.outputMixture.get()>0);
+stop(65);const pf=prime(2);console.log('prime flow on gauge',pf);near(pf,11.2,.5,'prime flow near idle throttle');assert.equal(crank(3),0,'2 s prime starts it');S['GENERAL ENG THROTTLE LEVER POSITION:1']=1;near(prime(1),21.4,.1,'prime flow, lever forward');assert(ecu.outputMixture.get()>0);
 stop(20);prime(2);assert.equal(crank(5),null,'2 s is not enough at 20 F');stop(20);prime(15);assert.equal(crank(3),0,'15 s is');
 stop(65);prime(14);c=crank(5);assert.equal(P.blocked,'flooded');c=crank(12,true);console.log('flooded, clears after',c,'s with mixture lean and throttle open');assert(c>0&&c<12);
+for(const t of [45,55,65,80]){stop(t);S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=1;run(3);S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=2;run(10);assert.equal(crank(3),0,`3 s PRIME, 10 s BOOST, start at ${t} F`)}
+stop(65);S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=1;run(3);S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=2;run(180);assert.equal(crank(3),0,'BOOST left on for three minutes does not flood it');
+for(const t of [120,180,250]){stop(t);S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=2;run(60);assert.equal(crank(2),0,`warm restart on BOOST alone, ${t} F`)}
+console.log('PASS 3 s PRIME then BOOST starts it from 45 F up; warm restarts need BOOST only; BOOST never floods');
 stop(250);assert.equal(crank(2),0,'warm engine needs no prime');stop(250);prime(2);assert.equal(crank(2),0,'and tolerates a little');stop(65);assert(crank(20)>8,'long cranking works in the end');
 stop(65);S['ELECTRICAL MAIN BUS VOLTAGE:1']=S['ELECTRICAL MAIN BUS VOLTAGE:2']=0;const b0=S['ELECTRICAL MASTER BATTERY:1'];S['ELECTRICAL MASTER BATTERY:1']=0;run(2);prime(3);assert.equal(P.charge,0,'dead bus, no prime');S['ELECTRICAL MAIN BUS VOLTAGE:1']=S['ELECTRICAL MAIN BUS VOLTAGE:2']=28;S['ELECTRICAL MASTER BATTERY:1']=b0;run(2);assert.equal(ecu.percentPowerSub.get(),0,'prime flow makes no power');
 console.log('PASS starting: prime, cold soak, flooding and clearing, warm start, dead bus');

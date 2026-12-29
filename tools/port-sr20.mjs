@@ -87,11 +87,11 @@ const plugFile=(which,global,file,title,cfg,body,tail)=>{fs.writeFileSync(path.j
  let sync=span(js,'    const Sr20HeadingSync = {',"console.error('SR20 heading sync', e));\n        },\n    };\n");
  const home=iife(js,'sr20MfdHomeKey');
  plugFile('Mfd','g1000nximfd','47-sr20-mfd-messages.js','Module 47: autopilot messages, heading bug sync and HOME key (MFD)','(SR22T_CFG.reminderMessages || SR22T_CFG.headingSync || SR22T_CFG.sr20Fixes)',
-`    /** New: equipment without power, from the electrical model. The breaker panel exists on the MFD only. */
+`    /** New: equipment without power, from the electrical model, and ESP selected off. The breaker panel exists on the MFD only. */
     const sr22tEquipmentBits = function () {
         const dead = function (n) { return electrical && electrical.active ? !electrical.powered(n) : isBreakerPulled(n); };
         const pitotOn = SimVar.GetSimVarValue('PITOT HEAT SWITCH:1', 'Bool');
-        return (pitotOn && dead('PITOT HEAT') ? 64 : 0) | (dead('AVIONICS FAN 1') ? 128 : 0) | (dead('AVIONICS FAN 2') ? 256 : 0);
+        return (pitotOn && dead('PITOT HEAT') ? 64 : 0) | (dead('AVIONICS FAN 1') ? 128 : 0) | (dead('AVIONICS FAN 2') ? 256 : 0) | (espSystem && !espEnabled ? 512 : 0);
     };
 `+msg+sync+(`    if (SR22T_CFG.sr20Fixes) `+home.trimStart()),
 `    class Sr22tMessagesPlugin extends msfsSdk.AvionicsPlugin {
@@ -112,7 +112,7 @@ const plugFile=(which,global,file,title,cfg,body,tail)=>{fs.writeFileSync(path.j
  msg=must(msg,"            try { this.installLowAlt(bus); } catch (e) { this.fail('low-alt', e); }\n",'');
  msg=cutOut(msg,"            try { this.associate(bus, 'sr20-pfd-fan-fail')",'            // PITOT HEAT FAIL caution');
  msg=cutOut(msg,'            // PITOT HEAT FAIL caution','            // SFC WATCH INHIB advisory');         // its SR20 bus numbers do not fit; the MFD sends bits
- msg=must(msg,"['sr20-vnav-alt-sel', 8], ['sr20-vnav-not-armed', 16]]) {","['sr20-vnav-alt-sel', 8], ['sr20-vnav-not-armed', 16], ['sr20-pfd-fan-fail', 128], ['sr20-mfd-fan-fail', 256]]) {");
+ msg=must(msg,"['sr20-vnav-alt-sel', 8], ['sr20-vnav-not-armed', 16]]) {","['sr20-vnav-alt-sel', 8], ['sr20-vnav-not-armed', 16], ['sr20-pfd-fan-fail', 128], ['sr20-mfd-fan-fail', 256], ['sr20-esp-off', 512]]) {");
  msg=must(msg,"afcs(bit)); } catch (e) { this.fail(uuid, e); }\n            }\n","afcs(bit), { holdMs: bit > 100 ? 2000 : 0 }); } catch (e) { this.fail(uuid, e); }\n            }\n            try { this.cas(bus, 'sr20-pitot-heat-fail', msfsSdk.AnnunciationType.Caution, afcs(64), { holdMs: 5000 }); } catch (e) { this.fail('sr20-pitot-heat-fail', e); }\n");
  msg=must(msg,"if (typeof Sr20Voice !== 'undefined') { Sr20Voice.play('timer_expired'); }","if (window.sr22tSpeak) { window.sr22tSpeak('timer_expired'); }");
  const path1=span(js,'    const Sr20Pathways = {','window.__sr20Pathways = Sr20Pathways; }').replace(/    class Sr20PathwaysPlugin[\s\S]*?registerPlugin\(Sr20PathwaysPlugin\);\n/,'')+'\n';

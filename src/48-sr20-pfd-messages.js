@@ -173,7 +173,7 @@
                 return Math.abs(now - hb) <= this.AFCS_FRESH_S && (g('L:SR20_MSG_AFCS') & bit) !== 0;
             };
             for (const [uuid, bit] of [['sr20-altitude-sel-climb', 1], ['sr20-altitude-sel-desc', 2], ['sr20-course-select', 4],
-                ['sr20-vnav-alt-sel', 8], ['sr20-vnav-not-armed', 16], ['sr20-pfd-fan-fail', 128], ['sr20-mfd-fan-fail', 256]]) {
+                ['sr20-vnav-alt-sel', 8], ['sr20-vnav-not-armed', 16], ['sr20-pfd-fan-fail', 128], ['sr20-mfd-fan-fail', 256], ['sr20-esp-off', 512]]) {
                 try { this.cas(bus, uuid, msfsSdk.AnnunciationType.Advisory, afcs(bit), { holdMs: bit > 100 ? 2000 : 0 }); } catch (e) { this.fail(uuid, e); }
             }
             try { this.cas(bus, 'sr20-pitot-heat-fail', msfsSdk.AnnunciationType.Caution, afcs(64), { holdMs: 5000 }); } catch (e) { this.fail('sr20-pitot-heat-fail', e); }

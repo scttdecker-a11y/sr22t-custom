@@ -5,6 +5,7 @@ fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 fs.cpSync(path.join(root,'package2024/sr22t-custom-aircraft'),out,{recursive:true});
 fs.cpSync(path.join(root,'package/sr22t-custom-avionics/html_ui'),path.join(out,'html_ui'),{recursive:true});
 fs.copyFileSync(path.join(root,'licenses/LICENSE-msfs-g1000nxi-enhancements.txt'),path.join(out,'LICENSE-msfs-g1000nxi-enhancements.txt'));
+fs.copyFileSync(path.join(root,'licenses/NOTICE-tablet-app.txt'),path.join(out,'NOTICE-tablet-app.txt'));
 const walk=(d,b='')=>fs.readdirSync(path.join(d,b),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d,b+e.name+'/'):[b+e.name]);
 const content=walk(out).filter(f=>f!=='layout.json'&&f!=='manifest.json').sort().map(p=>{const s=fs.statSync(path.join(out,p));return{path:p,size:s.size,date:Number(BigInt(Math.floor(s.mtimeMs))*10000n+116444736000000000n)}});
 fs.writeFileSync(path.join(out,'layout.json'),JSON.stringify({content},null,2)+'\n');

@@ -3,7 +3,7 @@
  *
  * Modules 01-08 are derived from msfs-g1000nxi-enhancements v2.2.12 by slavadon and contributors
  * (MIT licence, see licenses/ in the source folder). Changes to those modules are listed in CHANGES.md.
- * Modules 20-33 are new code. Modules 40-43, 47 and 48 come from the SR20 Realism Mod by wazooda (CC BY-NC 4.0, non-commercial).
+ * Modules 20-39, 44-46 and 49 are new code. Modules 40-43, 47 and 48 come from the SR20 Realism Mod by wazooda (CC BY-NC 4.0, non-commercial).
  * No simulator files are modified or redistributed.
  */
 (function () {
@@ -21,7 +21,7 @@
         startupPages: true,             // the two MFD pages to acknowledge at power-up
         lvlKeyEngagesAutopilot: true,   // LVL levels both axes, clears armed modes and engages the autopilot
         stabilizedApproachFix: true,    // corrects stock stabilized-approach annunciation bugs
-        esp: true,                      // adds the ESP softkey on AUX - System Setup; ESP itself starts off
+        esp: true,                      // stability and protection, on at every power-up; softkey on AUX - System Setup
         vnavDescentAcknowledge: true,    // true: descent from ALT needs an ALT SEL turn or VNV press within 5 minutes of TOD
         sr20Features: true,             // TAWS-B, SurfaceWatch, SafeTaxi, obstacles, iPad flight plans (modules 40-41)
         tawsAlerts: true,               // simple PULL UP / TERRAIN, used only if sr20Features is off
@@ -30,7 +30,8 @@
         overspeedProtection: true,      // autopilot limits pitch at 185 KIAS / Mach .42, MAXSPD on the PFD
         hypoxiaRecognition: true,       // ARE YOU ALERT? above 14,900 ft, then automatic descent
         mapOverlays: true,              // Vertical Situation Display, fuel range ring, glide ring
-        systemPages: true,              // Circuit Breakers and Fuel Management pages
+        systemPages: true,              // Circuit Breakers and Fuel Management pages, and the tablet's breaker panel
+        breakerEffects: true,           // ENGINE INSTR, FUEL QTY or both ADAHRS pulled: those readings fail on the displays
         lowAltAnnunciation: true,       // LOW ALT below the final approach fix altitude
         alertCorrections: true,         // stall, oil pressure, flap overspeed, fuel flow and TKS alert limits per the POH
         oxygenAlerts: true,             // OXYGEN RQD, with an Oxygen softkey on the engine page
