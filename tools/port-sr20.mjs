@@ -75,3 +75,54 @@ fixes('pfd','g1000nxipfd','43-sr20-pfd-fixes.js',js=>{
  const v=s.split('\n').filter(l=>l.includes("Sr20Voice.play('vertical_track')"));if(v.length!==1)throw Error('vertical track line');
  return [s.replace(v[0]+'\n','')];   // module 29 already speaks it
 });
+
+// ---- Autopilot messages, heading bug sync, HOME key (MFD) and message lines, timer, pathways (PFD) ----
+const plugFile=(which,global,file,title,cfg,body,tail)=>{fs.writeFileSync(path.join(out,file),`${HEAD(title)}    if (is${which}Context && ${cfg}) (function (msfsSdk, msfsWtg1000, msfsGarminsdk) {\n    try {\n    const sr22tPfdPower = function () { return SimVar.GetSimVarValue('CIRCUIT ON:39', 'Bool') || SimVar.GetSimVarValue('CIRCUIT AVIONICS ON', 'Bool') ? 1 : 0; };\n${body}${tail}    } catch (e) { console.error('SR22T Custom: ${file} failed to load', e); }\n    })(sdk, window.${global}, window.garminsdk);\n`);console.log(file,'written')};
+{
+ const js=fs.readFileSync(path.join(src,'sr20mfdplugins.js'),'utf8').replace(/\r\n/g,'\n');
+ let msg=span(js,'    const Sr20AfcsMsgRules = {','window.__sr20AfcsMsg = Sr20AfcsMsg; }\n').replace(/    class Sr20AfcsMsgPlugin[\s\S]*?registerPlugin\(Sr20AfcsMsgPlugin\);\n/,'');
+ msg=must(msg,"!g('CIRCUIT ON:40', 'Bool') || !fma","!fma");                       // this code runs only while the MFD is on
+ msg=must(msg,'try { low = this.lowTick(); this.lowErr = null; }','try { this.lowErr = null; }');   // module 28 has LOW ALT
+ msg=must(msg,'try { mask = this.tick(fms, fma, step); this.err = null; }','try { mask = this.tick(fms, fma, step) | sr22tEquipmentBits(); this.err = null; }');
+ let sync=span(js,'    const Sr20HeadingSync = {',"console.error('SR20 heading sync', e));\n        },\n    };\n");
+ const home=iife(js,'sr20MfdHomeKey');
+ plugFile('Mfd','g1000nximfd','47-sr20-mfd-messages.js','Module 47: autopilot messages, heading bug sync and HOME key (MFD)','(SR22T_CFG.reminderMessages || SR22T_CFG.headingSync || SR22T_CFG.sr20Fixes)',
+`    /** New: equipment without power, from the electrical model. The breaker panel exists on the MFD only. */
+    const sr22tEquipmentBits = function () {
+        const dead = function (n) { return electrical && electrical.active ? !electrical.powered(n) : isBreakerPulled(n); };
+        const pitotOn = SimVar.GetSimVarValue('PITOT HEAT SWITCH:1', 'Bool');
+        return (pitotOn && dead('PITOT HEAT') ? 64 : 0) | (dead('AVIONICS FAN 1') ? 128 : 0) | (dead('AVIONICS FAN 2') ? 256 : 0);
+    };
+`+msg+sync+(`    if (SR22T_CFG.sr20Fixes) `+home.trimStart()),
+`    class Sr22tMessagesPlugin extends msfsSdk.AvionicsPlugin {
+        onInstalled() {
+            if (SR22T_CFG.reminderMessages) step('reminder messages', () => Sr20AfcsMsg.install(this.binder.bus, this.binder.fms));
+            if (SR22T_CFG.headingSync) step('heading bug sync', () => Sr20HeadingSync.install(this.binder.bus));
+        }
+    }
+    msfsSdk.registerPlugin(Sr22tMessagesPlugin);
+    window.__sr20HeadingSync = Sr20HeadingSync;
+`);
+}
+{
+ const js=fs.readFileSync(path.join(src,'sr20pfdplugins.js'),'utf8').replace(/\r\n/g,'\n');
+ let msg=span(js,'    const Sr20Msg = {','window.__sr20Msg = Sr20Msg; }\n').replace(/    class Sr20MessagesPlugin[\s\S]*?registerPlugin\(Sr20MessagesPlugin\);\n/,'').replace(power,'sr22tPfdPower()');
+ const cutOut=(t,a,b)=>{const i=t.indexOf(a),j=t.indexOf(b,i);if(i<0||j<0)throw Error('cut '+a);return t.slice(0,i)+t.slice(j)};
+ msg=cutOut(msg,'        LOWALT_MARGIN_FT: 164','        /** The rows of batch 1a');                       // module 28 has LOW ALT
+ msg=must(msg,"            try { this.installLowAlt(bus); } catch (e) { this.fail('low-alt', e); }\n",'');
+ msg=cutOut(msg,"            try { this.associate(bus, 'sr20-pfd-fan-fail')",'            // PITOT HEAT FAIL caution');
+ msg=cutOut(msg,'            // PITOT HEAT FAIL caution','            // SFC WATCH INHIB advisory');         // its SR20 bus numbers do not fit; the MFD sends bits
+ msg=must(msg,"['sr20-vnav-alt-sel', 8], ['sr20-vnav-not-armed', 16]]) {","['sr20-vnav-alt-sel', 8], ['sr20-vnav-not-armed', 16], ['sr20-pfd-fan-fail', 128], ['sr20-mfd-fan-fail', 256]]) {");
+ msg=must(msg,"afcs(bit)); } catch (e) { this.fail(uuid, e); }\n            }\n","afcs(bit), { holdMs: bit > 100 ? 2000 : 0 }); } catch (e) { this.fail(uuid, e); }\n            }\n            try { this.cas(bus, 'sr20-pitot-heat-fail', msfsSdk.AnnunciationType.Caution, afcs(64), { holdMs: 5000 }); } catch (e) { this.fail('sr20-pitot-heat-fail', e); }\n");
+ msg=must(msg,"if (typeof Sr20Voice !== 'undefined') { Sr20Voice.play('timer_expired'); }","if (window.sr22tSpeak) { window.sr22tSpeak('timer_expired'); }");
+ const path1=span(js,'    const Sr20Pathways = {','window.__sr20Pathways = Sr20Pathways; }').replace(/    class Sr20PathwaysPlugin[\s\S]*?registerPlugin\(Sr20PathwaysPlugin\);\n/,'')+'\n';
+ plugFile('Pfd','g1000nxipfd','48-sr20-pfd-messages.js','Module 48: message lines, timer and SVT pathways after a missed approach (PFD)','(SR22T_CFG.reminderMessages || SR22T_CFG.sr20Fixes)',msg+path1,
+`    class Sr22tMessagesPlugin extends msfsSdk.AvionicsPlugin {
+        onInstalled() {
+            if (SR22T_CFG.reminderMessages) step('message lines', () => Sr20Msg.install(this.binder.bus));
+            if (SR22T_CFG.sr20Fixes) step('pathways after a missed approach', () => Sr20Pathways.install());
+        }
+    }
+    msfsSdk.registerPlugin(Sr22tMessagesPlugin);
+`);
+}

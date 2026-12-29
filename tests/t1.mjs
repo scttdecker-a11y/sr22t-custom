@@ -12,8 +12,8 @@ function load(screen,{title,model,plugin=true,order='before'}={}){
  return e;
 }
 // --- 1 gating
-for(const [title,model,want] of [['Cirrus SR22T','SR22',5],['Cirrus SR20 G6 (SR20 Realism Mod)','SR20',0],['Cessna Skyhawk G1000','C172',0],['Some Livery','',0],['Cirrus SR22T G6 Custom','SR22',5]]){const e=load('MFD',{title,model});e.loadOurs();assert.equal(e.ps.plugins.length,want,title);}
-{const e=load('MFD',{title:'Odd livery name',model:''});const s=e.w.document.createElement('script');s.type='x';s.setAttribute('src','coui://a/G1000/Plugins/SR22TMfdPlugins.js');e.w.document.head.append(s);e.loadOurs();assert.equal(e.ps.plugins.length,5);}
+for(const [title,model,want] of [['Cirrus SR22T','SR22',6],['Cirrus SR20 G6 (SR20 Realism Mod)','SR20',0],['Cessna Skyhawk G1000','C172',0],['Some Livery','',0],['Cirrus SR22T G6 Custom','SR22',6]]){const e=load('MFD',{title,model});e.loadOurs();assert.equal(e.ps.plugins.length,want,title);}
+{const e=load('MFD',{title:'Odd livery name',model:''});const s=e.w.document.createElement('script');s.type='x';s.setAttribute('src','coui://a/G1000/Plugins/SR22TMfdPlugins.js');e.w.document.head.append(s);e.loadOurs();assert.equal(e.ps.plugins.length,6);}
 {const e=load('MFD',{title:'Cirrus SR22T'});e.w.__WTG1000_NXI_ENHANCEMENTS_VER__=832;e.loadOurs();assert.equal(e.ps.plugins.length,0);}
 ok('loads on the SR22T only; stands down for SR20 mod, C172 and the original mod');
 

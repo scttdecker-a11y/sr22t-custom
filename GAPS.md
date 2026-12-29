@@ -68,3 +68,26 @@ collapse airways, reversionary EIS, stabilized approach.
 - The avionics JavaScript documentation and source show no terrain elevation query and no taxiway data.
 - Instrument sounds must exist in the aircraft's sound package.
 - min_required_rpm defaults to 700: idle set below it can stop the engine. The SR20 mod ran at 680 and 402 without setting it.
+
+## Compared with the SR20 Realism Mod 1.0.1
+
+Every named feature unit in his PFD and MFD code (118) and every heading in his manual was checked, December 29, 2026. 71 units were
+already used here. The rest, apart from what 0.10.0 added:
+
+**Same job, own version here:** ESP, underspeed and overspeed protection, VNAV descent acknowledgement, LVL key, electrical system,
+breakers, LOW ALT, fuel range ring.
+
+**SR20 only, not wanted:** performance, weights, checklists and gauge ranges; no yaw damper, ADF, DME, radar, oxygen, TKS or TIT; two-position
+boost pump; twelve-bus rewiring of the simulator.
+
+**On hold:** the Instructor Station with its failures, scoring and approach setup.
+
+**Not included, could be added:**
+- Pushing the stick past a set force disconnects the autopilot
+- ENGINE INSTR and FUEL QTY breakers blank their readings; both ADAHRS breakers fail the attitude and air data
+- A clickable breaker panel in the simulator's toolbar
+- ESP: white marks at 45 degrees on the roll scale, on at every power-up, ESP OFF, DEGRADE and FAIL messages
+- Navigraph charts: the Full SCN softkey
+- Voice control of softkeys through VoiceAttack
+
+**Not compared:** the Companion program's own code, and his later releases.

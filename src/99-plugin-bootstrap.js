@@ -43,6 +43,7 @@
                 step('waypoint submenu views', function () { wireSubmenuViewService(b.viewService); });
                 step('MFD pages', function () { registerMediumMfdPages(b.viewService); });
                 if (isMfdContext && b.menuSystem) step('checklist softkey', function () { wireSr22tChecklistSoftkey(b.menuSystem); });
+                if (isMfdContext && b.menuSystem) step('Cncl VNV softkey', function () { wireCnclVnv(b.menuSystem); });
                 if (isMfdContext && b.menuSystem) step('ESP softkey', function () { wireEspSoftkey(b.menuSystem, b.bus); });
                 if (isMfdContext && b.menuSystem) step('VSD softkeys', function () { wireVsdSoftkeys(b.menuSystem); });
                 if (isMfdContext && b.menuSystem) step('oxygen softkey', function () { wireOxygenSoftkey(b.menuSystem); });
@@ -57,6 +58,7 @@
             hasInstalledPluginInstance = true;
             const binder = this.binder;
             if (binder && binder.fms) step('missed approach load', function () { installFmsMissedApproachFix(binder.fms); });
+            step('usable fuel', installUsableFuel);
             step('lnav', patchLNavComputerPrototype);
             step('fpl arrow', patchFmsUtilsArrowDisplay);
             step('approach select', patchSelectApproachUi);

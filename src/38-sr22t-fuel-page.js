@@ -4,7 +4,38 @@
     // Balance page, and nothing showed what is really in the tanks. Load Tanks does the work of the fuel truck.
     const FUEL_TANK_GAL = 46;   // usable, each side. POH 2-9
 
-    function readTanks() { return [simNum('FUEL TANK LEFT MAIN QUANTITY', 'gallons'), simNum('FUEL TANK RIGHT MAIN QUANTITY', 'gallons')]; }
+    /**
+     * The simulator's tank quantities include fuel the engine cannot use; the engine stops there. The airplane's gauges read
+     * usable fuel. From "SR20 Realism Mod" v1.0.1 by wazooda (Sr20UsableFuel), CC BY-NC 4.0. The simulator's newer fuel
+     * system already leaves it out.
+     */
+    let unusableEach = NaN;
+    function unusablePerTank() {
+        if (!SR22T_CFG.usableFuel) return 0;
+        if (isNaN(unusableEach)) {
+            const total = simNum('UNUSABLE FUEL TOTAL QUANTITY', 'gallons');
+            if (!(simNum('FUEL TOTAL CAPACITY', 'gallons') > 0)) return total > 0 ? total / 2 : 0;       // not loaded yet: ask again
+            unusableEach = !(simNum('NEW FUEL SYSTEM', 'bool') > 0) && total > 0 && total < 10 ? total / 2 : 0;
+        }
+        return unusableEach;
+    }
+    const USABLE_TOPICS = { 'FUEL LEFT QUANTITY': 1, 'FUEL RIGHT QUANTITY': 1, 'FUEL TANK LEFT MAIN QUANTITY': 1, 'FUEL TANK RIGHT MAIN QUANTITY': 1 };
+
+    /** Gauges and fuel alerts on both displays. */
+    function installUsableFuel() {
+        const proto = sdk.SimVarPublisher && sdk.SimVarPublisher.prototype;
+        if (!SR22T_CFG.usableFuel || !proto || proto.__sr22tUsable || typeof proto.getValueFromEntry !== 'function') return;
+        proto.__sr22tUsable = true;
+        const orig = proto.getValueFromEntry;
+        proto.getValueFromEntry = function (entry) {
+            const v = orig.call(this, entry);
+            return entry && USABLE_TOPICS[entry.name] && typeof v === 'number' ? Math.max(0, v - unusablePerTank()) : v;
+        };
+    }
+
+    const rawTanks = function () { return [simNum('FUEL TANK LEFT MAIN QUANTITY', 'gallons'), simNum('FUEL TANK RIGHT MAIN QUANTITY', 'gallons')]; };
+    /** Usable gallons, left and right. */
+    function readTanks() { const u = unusablePerTank(); return rawTanks().map(function (v) { return Math.max(0, v - u); }); }
 
     /** Fuel for each side. Adding fuel never drains a side; the emptier one is filled first. A lower total goes half each side. */
     function splitFuel(total, q) {
@@ -17,8 +48,8 @@
     function loadTanks(gallons) {
         if (!(simNum('SIM ON GROUND', 'bool') > 0) || simNum('GENERAL ENG COMBUSTION:1', 'bool') > 0 || simNum('GROUND VELOCITY', 'knots') > 1) return 'Load Tanks: park and stop the engine first';
         const each = splitFuel(gallons, readTanks());
-        SimVar.SetSimVarValue('FUEL TANK LEFT MAIN QUANTITY', 'gallons', each[0]);
-        SimVar.SetSimVarValue('FUEL TANK RIGHT MAIN QUANTITY', 'gallons', each[1]);
+        SimVar.SetSimVarValue('FUEL TANK LEFT MAIN QUANTITY', 'gallons', each[0] + unusablePerTank());
+        SimVar.SetSimVarValue('FUEL TANK RIGHT MAIN QUANTITY', 'gallons', each[1] + unusablePerTank());
         return 'Loading ' + Math.round(each[0] + each[1]) + ' gallons';
     }
 

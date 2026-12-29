@@ -3,7 +3,7 @@
  *
  * Modules 01-08 are derived from msfs-g1000nxi-enhancements v2.2.12 by slavadon and contributors
  * (MIT licence, see licenses/ in the source folder). Changes to those modules are listed in CHANGES.md.
- * Modules 20-33 are new code. Modules 40-43 come from the SR20 Realism Mod by wazooda (CC BY-NC 4.0, non-commercial).
+ * Modules 20-33 are new code. Modules 40-43, 47 and 48 come from the SR20 Realism Mod by wazooda (CC BY-NC 4.0, non-commercial).
  * No simulator files are modified or redistributed.
  */
 (function () {
@@ -15,6 +15,9 @@
     const SR22T_CFG = {
         goAroundKeepsAutopilot: true,   // TO/GA in the air leaves the autopilot engaged
         togaModes: true,                // TO/GA: double-press guard, modes armed on the ground, pitch wheel returns to PIT
+        reminderMessages: true,         // ALTITUDE SEL, COURSE SELECT, VNAV ALT SEL, VNAV NOT ARMED, PITOT HEAT FAIL, fans, TIMER EXPIRD
+        headingSync: true,              // HDG knob pushed while flying a NAV course: the bug follows the heading
+        usableFuel: true,               // gauges and fuel alerts leave out the fuel the engine cannot use
         startupPages: true,             // the two MFD pages to acknowledge at power-up
         lvlKeyEngagesAutopilot: true,   // LVL levels both axes, clears armed modes and engages the autopilot
         stabilizedApproachFix: true,    // corrects stock stabilized-approach annunciation bugs

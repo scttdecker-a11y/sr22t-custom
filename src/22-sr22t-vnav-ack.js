@@ -85,7 +85,7 @@
             return ok ? origActivate.apply(this, arguments) : undefined;
         };
 
-        // VNV inside the window acknowledges instead of switching VNAV off.
+        // VNV inside the window acknowledges instead of switching VNAV off. The Cncl VNV softkey does the same (wireCnclVnv).
         const smProto = gs.GarminAPStateManager && gs.GarminAPStateManager.prototype;
         if (smProto && typeof smProto.toggleVnav === 'function') {
             const origToggle = smProto.toggleVnav;
@@ -97,4 +97,19 @@
                 return origToggle.apply(this, arguments);
             };
         }
+    }
+
+    /** Cncl VNV on the flight plan page acknowledges too, like the VNV key. Idea from the SR20 Realism Mod. */
+    function wireCnclVnv(menuSystem) {
+        const menu = SR22T_CFG.vnavDescentAcknowledge && menuSystem.getMenu('fpln-menu'), item = menu && menu.getItem && menu.getItem(6);
+        if (!item || typeof item.handler !== 'function' || item.__sr22tAck || !/VNV/.test(String(item.label && item.label.get ? item.label.get() : item.label))) return;
+        item.__sr22tAck = true;
+        const orig = item.handler;
+        item.handler = function () {
+            const c = vnavAckComputer;
+            try {
+                if (c && c.pathMode.get() === sdk.VNavPathMode.PathArmed && c.apValues.verticalActive.get() === sdk.APVerticalModes.ALT && vnavAcknowledge(c)) return undefined;
+            } catch (e) {}
+            return orig.apply(this, arguments);
+        };
     }

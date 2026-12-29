@@ -2,7 +2,7 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.9.1, early test version, shared as is.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.8.0. The VNAV descent, go-around, oxygen use and everything new in 0.9.0 and 0.9.1 have not been flown. Expect things to fix, and not every report may be fixed.
+**Status: 0.10.0, early test version, shared as is.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.8.0. The VNAV descent, go-around, oxygen use and everything new since 0.9.0 have not been flown. Expect things to fix, and not every report may be fixed.
 
 **Tested with:** a RealSimGear Cirrus Perspective panel, a Thrustmaster T.16000M stick with Thrustmaster pedals, and a Logitech G Saitek Pro Flight Throttle Quadrant. Other hardware, or a mouse and keyboard, should work but hasn't been tried.
 
@@ -96,6 +96,7 @@ You can also change fuel on the simulator's own weight page. Then press Sync on 
 | Priming and flooding | See [Your first start](#your-first-start) | N |
 | Fuel Management page | Engine, Fuel: tank levels, tank in use, time on tank, imbalance and fuel at destination. Tank Timer restarts the clock; Sync sets the totalizer to the tanks | N |
 | Initial Usable Fuel page | Engine, Fuel-W&B. Sets the fuel computer, not the tanks, as in the airplane. It now opens on the present fuel, ENT brings up the right softkeys, and the tank contents show below | N |
+| Usable fuel | Gauges and fuel alerts leave out the fuel the engine can't use, about 1.25 gal a side. An empty tank reads 0, and FUEL LOW LEFT and RIGHT can come on | W |
 | Adding fuel | See [Fuel, TKS and oxygen between flights](#fuel-tks-and-oxygen-between-flights) | N |
 | Fuel range ring | Map page, MENU, Fuel Range: Off, 30, 45 or 60 minutes of reserve | N |
 
@@ -150,7 +151,9 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 | Hypoxia check | Autopilot on above 14,900 ft with no key pressed: ARE YOU ALERT?, then an alert, then a descent to 14,000 and 12,500 ft. Any softkey or knob resets it before the descent. It does not look at terrain | N |
 | Disconnect colors | AP flashes yellow for 5 seconds if you did it, red and white until you press disconnect if the system did | W |
 | Trim disconnect | Electric trim disconnects the autopilot | W |
-| VNAV descent | As in the Perspective+ guide, page 441: in ALT, press VNV once or turn ALT SEL within 5 minutes of TOD, or the airplane stays level. VPTH flashes in the last minute until you do. Earlier than 5 minutes, or a second time, VNV turns VPTH off. There is no descent path before a hold; it starts after it | N |
+| VNAV descent | As in the Perspective+ guide, page 441: in ALT, press VNV once or turn ALT SEL within 5 minutes of TOD, or the airplane stays level. VPTH flashes in the last minute until you do. The Cncl VNV softkey counts as VNV. Earlier than 5 minutes, or a second time, VNV turns VPTH off. There is no descent path before a hold; it starts after it | N |
+| Heading bug sync | Push the HDG knob while flying a GPS, VOR or localizer course: the bug follows your heading, so changing to HDG doesn't turn you. Push again or turn the knob to stop. Pushed in a banked HDG turn, it rolls out on the present heading | W |
+| Pathways after a missed approach | Past the missed approach point, the synthetic vision boxes go to the selected altitude. Stock keeps them on the old glidepath | W |
 | GPS to localizer switching | Automatic, with reliable glideslope capture | S |
 | Altitude knob on approach | Stops at step-down altitudes and your minimums | S |
 | Capture and steering fixes | No capture while flying away from the altitude; VNAV and GPS steering drop out cleanly when guidance is lost | S |
@@ -197,6 +200,7 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 | Hardware Check page | Engine, Breakers, Hardware. Shows what your switches send, the fuel pump position, brake travel and the RPM drop on each magneto | N |
 | Mag Fix | On the same page. The simulator treats left and right magneto as toggles, so some rotary switches stop the engine. With the fix on, L and R mean run on that magneto. Leave it off if you turn the key with the mouse | N |
 | Power-up pages | Databases, with expired data in yellow, then personal minimums from Cirrus's 2011 Flight Operations Manual. For simulation only | N |
+| HOME key | Always goes back to the map, even with a menu or pop-up open | W |
 | Map pointer | Snaps to features; info, Direct-To, load and measure | S |
 | Airport and Nearest pages | Softkeys for airport, runway, frequency, approach, departure and arrival; nearest frequencies and user waypoints | S |
 | GPS Status page | Satellites and RAIM prediction. The satellite data is invented | S |
@@ -218,7 +222,7 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 
 ## Alerts
 
-These are new, or corrected to match the POH.
+These are new, or corrected to match the POH. The messages from ALTITUDE SEL to SFC WATCH INHIB are wazooda's.
 
 | Alert | When |
 |---|---|
@@ -232,6 +236,14 @@ These are new, or corrected to match the POH.
 | OXYGEN FAULT | Switched on above 12,500 ft with too little pressure to flow |
 | OXYGEN LEFT ON | Oxygen still on after shutdown |
 | BRAKE TEMP | Caution from 270 °F, warning above 293 °F |
+| ALTITUDE SEL | Autopilot on and moving away from the selected altitude: in VS for 3 seconds, or in PIT for 15 |
+| COURSE SELECT | In ROL with GPS, VOR or LOC armed, on a track that won't meet the course, for 10 seconds |
+| VNAV ALT SEL | Within a minute of TOD with the selected altitude less than 75 ft below you |
+| VNAV NOT ARMED | Within a minute of TOD with VNV off |
+| PITOT HEAT FAIL | Switched on without power, such as a pulled breaker |
+| PFD FAN FAIL, MFD FAN FAIL | The cooling fan's breaker is pulled or its bus is dead |
+| TIMER EXPIRD | The PFD countdown reached zero, with a voice in the custom aircraft |
+| SFC WATCH INHIB | SurfaceWatch alerts are inhibited |
 | ANTI ICE QTY | Below 1.0 and 0.5 gal usable, or more than 1 gal difference between tanks |
 | ANTI ICE FLOW | Pumps running but no fluid reaching the wing |
 | ANTI ICE SPEED | Below 95 or above 177 KIAS, or above 204 KTAS |
@@ -244,6 +256,9 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 |---|---|
 | `goAroundKeepsAutopilot` | TO/GA leaves the autopilot on |
 | `togaModes` | Arming modes on the ground, the double-press guard, and pressing NAV yourself after a go-around |
+| `reminderMessages` | ALTITUDE SEL to SFC WATCH INHIB in the table above |
+| `headingSync` | Heading bug sync |
+| `usableFuel` | Showing usable fuel only |
 | `startupPages` | The two power-up pages. Off: the simulator's single page |
 | `lvlKeyEngagesAutopilot` | LVL engages the autopilot |
 | `stabilizedApproachFix` | Stabilized approach corrections |
@@ -293,6 +308,7 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 - **Electrical loads:** the chart is from about 2014, so newer LED lights draw less than shown. High boost, starter current, the diode drop, battery run-down and how two-feed units share their load are estimates. Radio transmit current isn't modeled. The landing light has no breaker because the airplane puts it on a fuse.
 - **Electrical switching:** breakers for the A/C, fans, trims, outlet, traffic and engine instruments change the amps only; the simulator has no circuit for them. A breaker shown in red is one the simulator kept on.
 - **Power-up pages:** the order and layout are our own, and the simulator only supplies dates for navigation data. An add-on that presses ENT once for you will stop at the second page.
+- **Reminder messages:** the texts are Garmin's, but the delays and margins are wazooda's choices. He says heading bug sync isn't fully flight-tested.
 - **TO/GA:** arming modes on the ground follows the SR20's Perspective+ autopilot supplement, because the SR22T's was not available. The 10° takeoff pitch is the simulator's. The 7° go-around pitch comes from the SR20 Realism Mod; one Cirrus training site gives 7.5°.
 - **Fuel between flights:** there is one saved amount, whichever livery you fly. People and bags are not saved.
 - **Oxygen:** Mountain High publishes O2D2 use from 10,000 ft up; lower down, in D5 or N mode, it is an estimate. Flowmeter and PreciseFlow figures were read off charts. OXYGEN FAULT below 200 PSI is an estimate.
@@ -307,7 +323,7 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 
 Open an issue on this project's GitHub page and include:
 
-- The version, such as 0.9.1
+- The version, such as 0.10.0
 - Your hardware: yoke or stick, throttle, pedals and any panel, or mouse and keyboard
 - What you did, what you expected and what happened
 - A screenshot. For switch or magneto problems, open Engine, Breakers, Hardware first and include that page
@@ -320,7 +336,7 @@ Please don't report problems with this package to slavadon or wazooda.
 |---|---|
 | [scttdecker-a11y](https://github.com/scttdecker-a11y) | Direction, real SR22T G6 knowledge, flight testing |
 | [slavadon](https://github.com/slavadon/msfs-g1000nxi-enhancements) and contributors | Original author of the G1000 features marked **S** above: wide flight plan and catalog, waypoint tools, map pointer, holds, approach switching, nearest pages, station names |
-| [wazooda](https://github.com/wazooda/SR20-Realism-Mod) | Original author of the features marked **W** above: TAWS-B, SurfaceWatch, SafeTaxi, obstacles, voices, typed minimums, Direct-To fixes, the go-around, differential braking, and the circuit numbers behind the breakers |
+| [wazooda](https://github.com/wazooda/SR20-Realism-Mod) | Original author of the features marked **W** above: TAWS-B, SurfaceWatch, SafeTaxi, obstacles, voices, typed minimums, Direct-To fixes, the go-around, reminder messages, heading bug sync, usable fuel, differential braking, and the circuit numbers behind the breakers |
 | [Claude](https://claude.com) by Anthropic | Wrote the new code and tests, and adapted the code above to the SR22T |
 
 slavadon and wazooda wrote their code for their own projects. They haven't reviewed or endorsed this one.

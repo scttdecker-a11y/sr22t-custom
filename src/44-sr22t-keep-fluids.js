@@ -54,7 +54,7 @@
         /** Back to what the simulator loaded. */
         k.undo = function (now) {
             if (!k.canUndo()) return;
-            io.write(k.loaded); io.computer(k.loaded.l + k.loaded.r);
+            io.write(k.loaded); io.computer(io.usable ? io.usable(k.loaded.l, k.loaded.r) : k.loaded.l + k.loaded.r);
             k.restored = false; k.note = 'Using the simulator\u2019s fuel and TKS'; savedAt = now;
         };
         return k;
@@ -65,7 +65,7 @@
         const bus = binder.bus, tks = function () { return SR22T_CFG.tksModel ? window.__sr22tTks : null; };
         const comp = function (gal) { bus.getPublisher().pub('fuel_adjustment', { amount: Math.round(gal * 10) / 10, direction: 'set' }); };
         fluids = window.__sr22tFluids = createFluidKeeper({
-            read: function () { const q = readTanks(), t = tks(); return { l: q[0], r: q[1], tl: t ? t.left : 0, tr: t ? t.right : 0, comp: simNum('L:WT1000_Fuel_GalRemaining', 'gallons') }; },
+            read: function () { const q = rawTanks(), t = tks(); return { l: q[0], r: q[1], tl: t ? t.left : 0, tr: t ? t.right : 0, comp: simNum('L:WT1000_Fuel_GalRemaining', 'gallons') }; },
             write: function (v) {
                 SimVar.SetSimVarValue('FUEL TANK LEFT MAIN QUANTITY', 'gallons', v.l);
                 SimVar.SetSimVarValue('FUEL TANK RIGHT MAIN QUANTITY', 'gallons', v.r);
@@ -73,6 +73,7 @@
                 if (t && t.restore) t.restore(v.tl, v.tr);
             },
             computer: comp,
+            usable: function (l, r) { const u = unusablePerTank(); return Math.max(0, l - u) + Math.max(0, r - u); },
             parked: function () { return simNum('SIM ON GROUND', 'bool') > 0 && !(simNum('GENERAL ENG COMBUSTION:1', 'bool') > 0) && simNum('GENERAL ENG RPM:1', 'rpm') < 50 && simNum('GROUND VELOCITY', 'knots') < 1; },
             ready: function () { const t = tks(); return simNum('FUEL TOTAL CAPACITY', 'gallons') > 0 && (!SR22T_CFG.tksModel || !!(t && t.ready)); },
             load: function () { return persistReadRaw(KEEP_KEY); },

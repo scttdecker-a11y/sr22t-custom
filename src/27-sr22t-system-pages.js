@@ -170,7 +170,7 @@
         }
 
         const tanks = createTankMonitor();
-        const tankQty = function () { return [simNum('FUEL LEFT QUANTITY', 'gallons'), simNum('FUEL RIGHT QUANTITY', 'gallons')]; };
+        const tankQty = function () { const u = unusablePerTank(); return [Math.max(0, simNum('FUEL LEFT QUANTITY', 'gallons') - u), Math.max(0, simNum('FUEL RIGHT QUANTITY', 'gallons') - u)]; };
         class FuelPage extends Sr22tPage {
             constructor(props) { super(props); this.menuName = 'sr22t-fuel-mgmt'; this._title.set('Aux \u2013 Fuel Management'); }
             draw() {
