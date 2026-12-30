@@ -30,8 +30,8 @@
     // ---- Fuel pump ----
     // POH 7-41, 4-11, 4-12, and the vapor notes in section 4; NTSB AIR-22-04. Flow amounts and vapor thresholds are estimates, except primeGph.
     // BOOST is the normal setting, on from start to shutdown: the simulator's own flow is taken as the flow with BOOST on, OFF gives a little
-    // less and HIGH more. primeGph: NTSB data for N821SG shows 21.4 GPH before engine start with the pump in HIGH BOOST/PRIME.
-    const PUMP = { offGph: -1, highGph: 4, boostPsi: 1.3, highPsi: 4, primeGph: 21.4, boostDry: 0.25 };
+    // less and HIGH more. primeGph: about 20 on the gauge in the pilot's own airplane, and 21.4 in NTSB data for N821SG.
+    const PUMP = { offGph: -1, highGph: 4, boostPsi: 1.3, highPsi: 4, primeGph: 20, boostDry: 0.25 };
 
     /** Pump speed, 0 off / 1 BOOST / 2 HIGH BOOST, from the switch (0 off, 1 HIGH BOOST/PRIME, 2 BOOST). The lockout relay limits HIGH to BOOST. */
     function pumpOutput(sw, powered, rpm, mapInHg, pressAlt) {
@@ -78,7 +78,7 @@
             const cranking = s.starter && s.rpm < 600;
             if (m.pump && s.mixture > 0.05) {
                 m.charge += dt * s.mixture * (m.pump === 2 ? 1 : 0.06);   // BOOST left on never floods it
-                m.dryFlow = s.mixture * PUMP.primeGph * (0.5 + 0.5 * s.throttle) * (m.pump === 2 ? 1 : PUMP.boostDry);   // the throttle position effect is an estimate
+                m.dryFlow = s.mixture * PUMP.primeGph * (m.pump === 2 ? 1 : PUMP.boostDry);
             }
             const need = primeNeeded(s.chtF), flood = need * 2 + 6;
             if (cranking) m.charge += dt * (s.mixture > 0.05 ? 0.1 : s.throttle > 0.5 ? -1.5 : -0.3);
@@ -109,12 +109,12 @@
         let extra = 0;
         const publish = proto.publish;
         proto.publish = function (topic, data) {
-            if (extra > 0 && typeof data === 'number' && (topic === 'fuel_flow_1' || topic === 'fuel_flow_total' || topic === 'fuel_flow')) {
-                return publish.call(this, topic, data + extra, arguments[2], arguments[3]);
+            if (extra && typeof data === 'number' && (topic === 'fuel_flow_1' || topic === 'fuel_flow_total' || topic === 'fuel_flow')) {
+                return publish.call(this, topic, Math.max(data + extra, 0), arguments[2], arguments[3]);
             }
             return publish.apply(this, arguments);
         };
-        bus.getSubscriber().on('simTime').atFrequency(5).handle(function () { extra = Math.max(simNum('L:SR22T_FF_EXTRA', 'number'), 0); });
+        bus.getSubscriber().on('simTime').atFrequency(5).handle(function () { extra = simNum('L:SR22T_FF_EXTRA', 'number'); });
     }
 
     function installEngineModel(binder) {
@@ -173,7 +173,7 @@
                     });
                     // The mixture control cannot go past full rich, so any flow above that is only added to the gauge.
                     const command = ecu && ecu.__sr22tTable ? ecu.__sr22tTable.get(map) * lever * pump.mult : 0;
-                    extra = running ? (command > 1 ? ff * ((command + RATIO_OFFSET) / (1 + RATIO_OFFSET) - 1) : 0) : pump.dryFlow;
+                    extra = running ? (command > 1 ? ff * ((command + RATIO_OFFSET) / (1 + RATIO_OFFSET) - 1) : 0) : pump.dryFlow ? pump.dryFlow - ff : 0;   // the gauge shows dryFlow, whatever the simulator reports
                     SimVar.SetSimVarValue('L:SR22T_FF_EXTRA', 'number', Math.round(extra * 100) / 100);
                     SimVar.SetSimVarValue('L:SR22T_FUEL_PUMP_STATE', 'number', pump.pump);
                     SimVar.SetSimVarValue('L:SR22T_FUEL_VAPOR', 'number', Math.round(pump.vapor * 100) / 100);

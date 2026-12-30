@@ -50,7 +50,7 @@
         const each = splitFuel(gallons, readTanks());
         SimVar.SetSimVarValue('FUEL TANK LEFT MAIN QUANTITY', 'gallons', each[0] + unusablePerTank());
         SimVar.SetSimVarValue('FUEL TANK RIGHT MAIN QUANTITY', 'gallons', each[1] + unusablePerTank());
-        return 'Loading ' + Math.round(each[0] + each[1]) + ' gallons';
+        return 'Loaded. L ' + each[0].toFixed(1) + '  R ' + each[1].toFixed(1) + ' GAL. Press ENT';
     }
 
     let fuelEntryPage = null;
@@ -70,8 +70,33 @@
                 const menu = c.props.menuSystem.currentMenu, item = menu && menu.getItem && menu.getItem(10);
                 if (item && item.handler && c.props.viewService.openPage.get() === c) { item.handler(); return true; }   // the W&B softkey saves, opens the page and its softkeys
             }
+            if (Evt && evt === Evt.CLR) { leaveToMap(); return true; }
             interact.call(c, evt);
             return !!Evt && [Evt.UPPER_INC, Evt.UPPER_DEC, Evt.LOWER_INC, Evt.LOWER_DEC, Evt.ENT].indexOf(evt) >= 0;
+        };
+    }
+
+    let fuelMenus = null;
+    /** Back to the map without saving. */
+    function leaveToMap() {
+        const c = fuelEntryPage, vs = c && c.props.viewService;
+        if (!vs || !fuelMenus) return;
+        c.resetTemporaryUsableFuel();
+        vs.open('NavMapPage');
+        fuelMenus.replaceMenu('navmap-root');
+    }
+
+    /** ENT confirms the page, as the Confirm softkey does. Cockpit Reference Guide 190-02184-03, Weight and Balance. */
+    function patchWeightBalancePage(c) {
+        if (!SR22T_CFG.fuelPageFixes || !isMfdContext || !c || c.__sr22tWb || typeof c.onConfirm !== 'function' || !c.stationVsWeightRef || typeof c.onInteractionEvent !== 'function') return;
+        c.__sr22tWb = true;
+        const interact = c.onInteractionEvent, Evt = mfdFmsEvent();
+        c.onInteractionEvent = function (evt) {
+            const res = interact.apply(c, arguments);
+            const editing = c.scrollController && c.scrollController.getIsScrollEnabled && c.scrollController.getIsScrollEnabled();
+            const menu = c.props.menuSystem && c.props.menuSystem.currentMenu, item = menu && menu.getItem && menu.getItem(10);
+            if (Evt && evt === Evt.ENT && !editing && item && c.props.viewService.openPage.get() === c) { item.handler(); return true; }
+            return res;
         };
     }
 
@@ -84,10 +109,12 @@
             const info = host.querySelector('.sr22t-fuel-page-info');
             if (!info) return;
             s.el = document.createElement('div');
-            s.el.style.cssText = 'margin-top:10px;color:white';
+            s.el.style.cssText = 'margin-top:10px;color:white;white-space:pre-line';
             info.appendChild(s.el);
         }
-        const q = readTanks(), text = Date.now() < s.until ? s.message : 'In the tanks: L ' + q[0].toFixed(1) + '  R ' + q[1].toFixed(1) + ' GAL';
+        const q = readTanks(), parked = simNum('SIM ON GROUND', 'bool') > 0 && !(simNum('GENERAL ENG COMBUSTION:1', 'bool') > 0);
+        const text = Date.now() < s.until ? s.message : 'In the tanks: L ' + q[0].toFixed(1) + '  R ' + q[1].toFixed(1) + ' GAL\n' +
+            (parked ? 'To fuel: 1 set the total  2 Load Tanks  3 ENT\n' : '') + 'ENT: save, weight and balance   CLR or Map: leave';
         if (s.el.textContent !== text) s.el.textContent = text;
     }
 
@@ -95,6 +122,8 @@
         if (!SR22T_CFG.fuelPageFixes || !isMfdContext || !menuSystem) return;
         const menu = menuSystem.getMenu('sr22t-fuel');
         if (!menu || menu.__sr22tLoad) return;
+        fuelMenus = menuSystem;
+        menu.addItem(11, 'Map', leaveToMap);
         menu.__sr22tLoad = true;
         menu.addItem(5, 'Load Tanks', function () {
             const c = fuelEntryPage;

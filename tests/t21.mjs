@@ -13,4 +13,6 @@ assert.match(at(32.9,-97,127.6)||'FORT WORTH CENTER',/CENTER/);
 const src=fs.readFileSync('/home/claude/sr22t-custom/src/36-center-sites.js','utf8');let n=0,bad=[];const log=console.log;console.log=()=>{};
 for(const m of src.matchAll(/'([A-Z ]+)': '([^']+)'/g))for(const s of m[2].split(';')){const [la,lo,...f]=s.split(',').map(Number);for(const k of f){n++;if(at(la,lo,k/1000)!==m[1]+' CENTER')bad.push([m[1],la,lo,k])}}
 console.log=log;console.log('checked',n,'wrong',bad.length,JSON.stringify(bad.slice(0,5)));assert(bad.length<=n*.005);
-console.log('PASS Center names');process.exit(0);
+console.log('PASS Center names');assert.equal(at(45.59,-122.6,118.1,'KTTD','APPR','Troutdale'),'PORTLAND APPROACH');assert.equal(at(45.59,-122.6,124.35,'KTTD','DEP'),'PORTLAND DEPARTURE');assert.equal(at(43.65,-70.3,119.75,'KPWM','APPR'),'PORTLAND APPROACH');
+assert.equal(at(45.55,-122.4,120.9,'KTTD','TWR'),'KTTD TOWER','towers keep their airport');assert.equal(at(51.4,-.4,119.725,'EGLL','APPR'),'EGLL APPROACH','outside the United States');console.log('PASS approach names from the FAA list');
+process.exit(0);

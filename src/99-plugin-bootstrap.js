@@ -17,6 +17,7 @@
                 step('alternator amps', function () { patchElectricalPanel(component); });
                 step('oxygen displays', function () { patchOxygenDisplays(component); });
                 step('fuel entry page', function () { patchFuelEntryPage(component); });
+                step('weight and balance page', function () { patchWeightBalancePage(component); });
                 step('anti-ice panel', function () { patchAntiIcePanel(component); });
                 step('start pages', function () { patchStartupScreen(component); });
             };
@@ -43,6 +44,7 @@
                 step('waypoint submenu views', function () { wireSubmenuViewService(b.viewService); });
                 step('MFD pages', function () { registerMediumMfdPages(b.viewService); });
                 if (isMfdContext && b.menuSystem) step('checklist softkey', function () { wireSr22tChecklistSoftkey(b.menuSystem); });
+                if (isMfdContext && b.menuSystem) startViews = b;
                 if (isMfdContext && b.menuSystem) step('Cncl VNV softkey', function () { wireCnclVnv(b.menuSystem); });
                 if (isMfdContext && b.menuSystem) step('ESP softkey', function () { wireEspSoftkey(b.menuSystem, b.bus); });
                 if (isMfdContext && b.menuSystem) step('VSD softkeys', function () { wireVsdSoftkeys(b.menuSystem); });
@@ -87,6 +89,7 @@
             step('electrical model', function () { installElectricalModel(binder); });
             step('electrical guard', function () { installElectricalGuard(binder); });
             step('breaker effects', function () { installBreakerEffects(binder); });
+            step('COM tuning', function () { installComTuning(binder); });
             step('breaker link', function () { installBreakerLink(binder); });
             step('ESP marks', function () { installEspMarks(binder); });
             step('CDI startup', function () { installCdiStartup(binder); });

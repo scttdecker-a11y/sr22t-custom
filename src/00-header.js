@@ -3,7 +3,7 @@
  *
  * Modules 01-08 are derived from msfs-g1000nxi-enhancements v2.2.12 by slavadon and contributors
  * (MIT licence, see licenses/ in the source folder). Changes to those modules are listed in CHANGES.md.
- * Modules 20-39, 44-46 and 49 are new code. Modules 40-43, 47 and 48 come from the SR20 Realism Mod by wazooda (CC BY-NC 4.0, non-commercial).
+ * Modules 20-39, 44-46 and 49-52 are new code. Modules 40-43, 47 and 48 come from the SR20 Realism Mod by wazooda (CC BY-NC 4.0, non-commercial).
  * No simulator files are modified or redistributed.
  */
 (function () {
@@ -31,6 +31,7 @@
         hypoxiaRecognition: true,       // ARE YOU ALERT? above 14,900 ft, then automatic descent
         mapOverlays: true,              // Vertical Situation Display, fuel range ring, glide ring
         systemPages: true,              // Circuit Breakers and Fuel Management pages, and the tablet's breaker panel
+        comTuning: true,                // COM kHz knob keeps working when the standby frequency is not a valid channel
         breakerEffects: true,           // ENGINE INSTR, FUEL QTY or both ADAHRS pulled: those readings fail on the displays
         lowAltAnnunciation: true,       // LOW ALT below the final approach fix altitude
         alertCorrections: true,         // stall, oil pressure, flap overspeed, fuel flow and TKS alert limits per the POH

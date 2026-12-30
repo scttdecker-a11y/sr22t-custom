@@ -4,6 +4,7 @@
     // - the NOSE UP/DN wheel in TO or GA returns to pitch hold. Other GFC 700 guides say pitch and roll hold, so both change here.
     // Stock selects HDG, NAV and FLC at once on the ground, and in TO or GA the wheel moves the bars but leaves the mode showing.
     const TO_ARM_AGL_FT = 400;
+    const TO_PITCH_DEG = 7;     // Cirrus Flight Operations Manual, normal takeoff: about 7 degrees; stock 10
     const GA_PITCH_DEG = 7;     // SR20 Realism Mod, citing Pilot's Guide 190-02183-03 table 7-5; stock 7.5
 
     // installGoAround is adapted from "SR20 Realism Mod" v1.0.1 by wazooda (Sr20GoAround), CC BY-NC 4.0, non-commercial use only,
@@ -59,6 +60,8 @@
         /** Wraps one autopilot, whatever class it is, the first time it updates. */
         const setUp = function (ap) {
             const arm = ap.__sr22tToArm = { lat: LAT.NONE, vert: VERT.NONE };
+            const to = ap.verticalModes && ap.verticalModes.get(VERT.TO);
+            if (to) to.targetPitchAngleFunc = function () { return TO_PITCH_DEG; };
             const lateral = ap.lateralPressed, vertical = ap.verticalPressed;
             const latActive = function () { return ap.apValues.lateralActive.get(); };
             const vertActive = function () { return ap.apValues.verticalActive.get(); };

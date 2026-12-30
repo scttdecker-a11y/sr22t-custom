@@ -2,7 +2,7 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.11.0, early test version, shared as is.** It passes automated tests against the simulator's avionics code. One pilot has flown 0.8.0. The VNAV descent, go-around, oxygen use and everything new since 0.8.0 have not been flown. Expect things to fix, and not every report may be fixed.
+**Status: 0.12.0, early test version, shared as is.** It passes automated tests against the simulator's avionics code. One pilot has flown it, most recently 0.11.0. The VNAV descent, go-around and oxygen use have not been confirmed in flight, nor has anything new in 0.12.0. Expect things to fix, and not every report may be fixed.
 
 **Tested with:** a RealSimGear Cirrus Perspective panel, a Thrustmaster T.16000M stick with Thrustmaster pedals, and a Logitech G Saitek Pro Flight Throttle Quadrant. Other hardware, or a mouse and keyboard, should work but hasn't been tried.
 
@@ -55,7 +55,7 @@ In Settings, Controls, choose your device and search for these names:
 
 ## Your first start
 
-With the avionics on, the MFD shows two pages: Databases, then Envelope of Safety. Press ENT or the rightmost softkey on each. If you load with the avionics already running, neither shows.
+With the avionics on, the MFD shows two pages: Databases, then Envelope of Safety. Press ENT or the rightmost softkey on each. If you load with the avionics already running, neither shows. Next comes the fuel page, then Weight and Balance: ENT accepts each, and the last ENT brings up the map. CLR or the Map softkey leaves the fuel page without saving.
 
 1. Mixture full rich.
 2. **Cold engine:** fuel pump to PRIME for 3 seconds, then BOOST. Near freezing hold PRIME about 6 seconds, and 15 at 20 °F. **Warm engine:** straight to BOOST.
@@ -92,14 +92,14 @@ You can also change fuel on the simulator's own weight page. Then press Sync on 
 | Cylinder bar colors | On the engine page and the strip beside the map: CHT white below 240 °F, green to 420, yellow to 460, red above. TIT red above 1,750 °F. Stock bars are always green | N |
 | Detonation limit | Starts at the 460 °F red line. Stock starts at 410 °F, below the yellow arc | N |
 | Fuel pump, engine running | BOOST is the normal setting and gives the normal fuel flow. OFF takes away about 1 GPH. HIGH BOOST adds about 4, but works only at 24 in. and above from 10,000 ft up; otherwise you get BOOST | N |
-| Priming | With the engine stopped, PRIME shows about 11 GPH on the gauge with the power lever closed and 21 with it full forward. BOOST shows a quarter of that and never floods the engine | N |
+| Priming | With the engine stopped, PRIME shows 20 GPH on the gauge, wherever the power lever is. BOOST shows a quarter of that and never floods the engine | N |
 | Fuel vapor | Hot and high with the pump off, fuel flow can surge and drop. Use BOOST, or HIGH BOOST above 18,000 ft | N |
 | Priming and flooding | See [Your first start](#your-first-start) | N |
 | Fuel Management page | Engine, Fuel: tank levels, tank in use, time on tank, imbalance and fuel at destination. Tank Timer restarts the clock; Sync sets the totalizer to the tanks | N |
 | Initial Usable Fuel page | Engine, Fuel-W&B. Sets the fuel computer, not the tanks, as in the airplane. It now opens on the present fuel, ENT brings up the right softkeys, and the tank contents show below | N |
 | Usable fuel | Gauges and fuel alerts leave out the fuel the engine can't use, about 1.25 gal a side. An empty tank reads 0, and FUEL LOW LEFT and RIGHT can come on | W |
 | Adding fuel | See [Fuel, TKS and oxygen between flights](#fuel-tks-and-oxygen-between-flights) | N |
-| Fuel range ring | Map page, MENU, Fuel Range: Off, 30, 45 or 60 minutes of reserve | N |
+| Fuel range ring | Dashed green ring on the map: how far you can fly and still have 45 minutes of fuel. In flight only, and usually far out, so zoom out. Map page, MENU, Fuel Range changes it to 30 or 60 minutes or off | N |
 
 ### Ice protection, oxygen and brakes
 
@@ -107,7 +107,7 @@ You can also change fuel on the simulator's own weight page. Then press Sync on 
 |---|---|---|
 | TKS fluid | The airplane can load with empty TKS tanks. On the ground, press Engine, Anti-Ice, Fill TKS for 8 gallons, or set TKS Fluid on the Weight and Balance page (Engine, Fuel-W&B, W&B) | N |
 | TKS modes | NORM 30 seconds on, 90 off (2 h 30 min on full tanks). HIGH continuous (1 h 15 min). MAX 2 minutes, then back to your mode | N |
-| Backup pump | Engine, Anti-Ice, Bkup Pump. Hardware can set `L:SR22T_TKS_PUMP_BKUP` to 1 or 0 | N |
+| Backup pump | Engine, Anti-Ice, Bkup Pump. The cockpit's own PUMP BKUP switch may not work it. Hardware can set `L:SR22T_TKS_PUMP_BKUP` to 1 or 0 | N |
 | TKS tanks | Left, Auto and Right choose the tank used and counted. Auto shuts the lower tank above 0.25 gal difference | N |
 | TKS power | Pumps stop without electrical power, fluid, or their breaker | N |
 | Oxygen use | The bottle pressure falls with altitude, people on oxygen and delivery system. Stock is fixed at 1,750 PSI. A full 77 cu ft bottle lasts two people on an O2D2 about 24 hours at 18,000 ft, and about 7 with flowmeters. It is saved between flights | N |
@@ -141,7 +141,7 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 
 | Feature | What it does | From |
 |---|---|---|
-| TO/GA on the ground | TO shows for both modes, wings level and nose up. Then press HDG or NAV, and FLC: they show in white and take over at 400 ft AGL | N |
+| TO/GA on the ground | TO shows for both modes, wings level and 7° nose up. Then press HDG or NAV, and FLC: they show in white and take over at 400 ft AGL | N |
 | TO/GA in the air | GA shows for both modes, wings level and 7° nose up, and the autopilot stays on. With an approach loaded, it also starts the missed approach and puts the CDI on GPS. Press NAV once to follow it, then a climb mode. Be ready to fly by hand the first time | W, N |
 | ROL and PIT after TO/GA | Turning the NOSE UP/DN wheel, the thumbwheel on the autopilot panel, returns you to pitch and roll hold. So does a second press of the button. Two signals within half a second count as one press | N |
 | LVL | Engages the autopilot, levels both axes and clears armed modes. Won't engage during a stall warning | N |
@@ -212,7 +212,8 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 
 | Feature | What it does | From |
 |---|---|---|
-| Center names | The simulator leaves many Center frequencies unnamed. The FAA's list now fills in the name, such as SEATTLE CENTER, within 250 NM of the transmitter. United States only | N |
+| Center and approach names | The FAA's list names Center frequencies the simulator leaves blank, such as SEATTLE CENTER, and gives approach control its real name, such as PORTLAND APPROACH instead of KTTD. United States only | N |
+| COM kHz knob | The simulator's own knob goes dead if the standby frequency is ever not a valid channel. Here it always steps to the next channel, and a bad standby is corrected | N |
 | Active COM in green | Station name and type in a box below the frequency | S |
 | 121.5 | Hold the COM swap key for 2 seconds | S |
 | Navigation signals | No false centered needle, old station name or frozen glideslope when out of range | S |
@@ -262,7 +263,8 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 | `reminderMessages` | ALTITUDE SEL to SFC WATCH INHIB in the table above |
 | `headingSync` | Heading bug sync |
 | `usableFuel` | Showing usable fuel only |
-| `startupPages` | The two power-up pages. Off: the simulator's single page |
+| `comTuning` | The COM kHz knob correction |
+| `startupPages` | The two power-up pages, and going on to the fuel page. Off: the simulator's single page |
 | `lvlKeyEngagesAutopilot` | LVL engages the autopilot |
 | `stabilizedApproachFix` | Stabilized approach corrections |
 | `esp` | ESP and its softkey |
@@ -313,7 +315,7 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 - **Electrical switching:** breakers for the A/C, fans, trims, outlet and traffic change the amps only; the simulator has no circuit for them. A breaker shown in red is one the simulator kept on.
 - **Power-up pages:** the order and layout are our own, and the simulator only supplies dates for navigation data. An add-on that presses ENT once for you will stop at the second page.
 - **Reminder messages:** the texts are Garmin's, but the delays and margins are wazooda's choices. He says heading bug sync isn't fully flight-tested.
-- **TO/GA:** arming modes on the ground follows the SR20's Perspective+ autopilot supplement, because the SR22T's was not available. The 10° takeoff pitch is the simulator's. The 7° go-around pitch comes from the SR20 Realism Mod; one Cirrus training site gives 7.5°.
+- **TO/GA:** arming modes on the ground follows the SR20's Perspective+ autopilot supplement, because the SR22T's was not available. The 7° takeoff pitch is from Cirrus's Flight Operations Manual, which gives about 7°; the simulator uses 10°. The 7° go-around pitch comes from the SR20 Realism Mod; one Cirrus training site gives 7.5°.
 - **Fuel between flights:** there is one saved amount, whichever livery you fly. People and bags are not saved.
 - **Oxygen:** Mountain High publishes O2D2 use from 10,000 ft up; lower down, in D5 or N mode, it is an estimate. Flowmeter and PreciseFlow figures were read off charts. OXYGEN FAULT below 200 PSI is an estimate.
 - **TKS:** based on the SR22 supplement, because the SR22T's own was not available. Which breaker feeds which pump is an assumption.
@@ -328,7 +330,7 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 
 Open an issue on this project's GitHub page and include:
 
-- The version, such as 0.11.0
+- The version, such as 0.12.0
 - Your hardware: yoke or stick, throttle, pedals and any panel, or mouse and keyboard
 - What you did, what you expected and what happened
 - A screenshot. For switch or magneto problems, open Engine, Breakers, Hardware first and include that page

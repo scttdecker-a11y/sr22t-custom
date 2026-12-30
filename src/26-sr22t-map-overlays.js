@@ -270,8 +270,8 @@
         overlay.vsd = persistReadRaw(OVERLAY_KEYS.vsd) === '1';
         const mode = persistReadRaw(OVERLAY_KEYS.vsdMode);
         overlay.vsdMode = ['Auto', 'FPL', 'TRK'].indexOf(mode) >= 0 ? mode : 'Auto';
-        const reserve = Number(persistReadRaw(OVERLAY_KEYS.reserve));
-        overlay.reserve = RESERVES.indexOf(reserve) >= 0 ? reserve : 0;
+        const reserve = persistReadRaw(OVERLAY_KEYS.reserve);
+        overlay.reserve = reserve && RESERVES.indexOf(Number(reserve)) >= 0 ? Number(reserve) : 45;   // on until the pilot turns it off
         // Glide range is one setting, on Map Settings; the still-air circle here is only the stand-in without the Companion app.
         const ported = window.sr22tGlideSetting && window.sr22tGlideSetting();
         if (ported) ported.sub(function (v) { overlay.glide = !!v; }, true);

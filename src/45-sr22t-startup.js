@@ -62,12 +62,20 @@
             + '<br>Simulation only, from a 2011 manual. Use your own current minimums in a real airplane.</div>' + go;
     }
 
+    let startViews = null;
+    /** After the start pages come fuel, then weight and balance, then the map. Parked with the engine stopped only. */
+    function openFuelAtStart() {
+        const b = startViews;
+        if (!b || !(simNum('SIM ON GROUND', 'bool') > 0) || simNum('GENERAL ENG COMBUSTION:1', 'bool') > 0) return;
+        try { b.viewService.open('Sr22tFuelPage'); b.menuSystem.pushMenu('sr22t-fuel'); } catch (e) { console.error('SR22T Custom: fuel page at start', e); }
+    }
+
     /** Called for every component made. Only the MFD's start screen has a confirmation to give. */
     function patchStartupScreen(component) {
         if (!SR22T_CFG.startupPages || !isMfdContext || !component || !component.props || !component.mfdScreen
             || typeof component.handleHEvent !== 'function' || typeof component.props.onConfirmation !== 'function' || component.__sr22tStart) return;
         component.__sr22tStart = true;
-        let el = null, page = -1, shownAt = 0;
+        let el = null, page = -1, shownAt = 0, fuelNext = false;
         const show = function (n) {
             try { el.innerHTML = startupPageHtml(n); page = n; shownAt = Date.now(); el.style.display = 'block'; }
             catch (e) { page = -1; if (el) el.style.display = 'none'; }
@@ -79,6 +87,7 @@
             if (page >= 0 && (evt === prefix + '_ENT_Push' || evt === prefix + '_SOFTKEYS_12' || evt === 'AS1000_CONTROL_PAD_ENT_Push')) {
                 if (Date.now() - shownAt < 400) return undefined;      // one press can send two signals
                 if (page === 0) { show(1); if (page === 1) return undefined; }
+                fuelNext = page === 1;
             }
             return stock.apply(this, arguments);
         };
@@ -97,7 +106,11 @@
                 host.appendChild(el);
                 component.props.bus.getSubscriber().on('vc_screen_state').handle(function (s) {
                     if (s.current === window.ScreenState.WAITING_VALIDATION) show(0);
-                    else page = -1;
+                    else {
+                        page = -1;
+                        if (s.current === window.ScreenState.ON && fuelNext) setTimeout(openFuelAtStart, 700);   // later, so the same ENT press cannot also leave the fuel page
+                        if (s.current !== window.ScreenState.INIT) fuelNext = false;
+                    }
                 });
             });
             return res;

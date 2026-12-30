@@ -31,7 +31,7 @@ const stop=(cht)=>{Object.assign(S,{'GENERAL ENG COMBUSTION:1':0,'GENERAL ENG RP
 const prime=s=>{S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=1;run(s);const ff=S['L:SR22T_FF_EXTRA'];S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=0;return ff};
 const crank=(max,lean)=>{ecu.inputMixture.set(lean?0:16384);S['GENERAL ENG THROTTLE LEVER POSITION:1']=lean?1:.05;Object.assign(S,{'GENERAL ENG STARTER:1':1,'GENERAL ENG RPM:1':150});for(let t=0;t<max;t+=.5){run(.5);if(P.mult>0)return t}return null};
 stop(65);let c=crank(8);console.log('cold, no prime: fires after',c,P.blocked);assert.equal(c,null);assert.equal(ecu.outputMixture.get(),0,'no fuel to the cylinders');
-stop(65);const pf=prime(2);console.log('prime flow on gauge',pf);near(pf,11.2,.5,'prime flow near idle throttle');assert.equal(crank(3),0,'2 s prime starts it');S['GENERAL ENG THROTTLE LEVER POSITION:1']=1;near(prime(1),21.4,.1,'prime flow, lever forward');assert(ecu.outputMixture.get()>0);
+stop(65);const pf=prime(2);console.log('prime flow on gauge',pf);near(pf,20,.1,'prime flow, lever closed');assert.equal(crank(3),0,'2 s prime starts it');S['GENERAL ENG THROTTLE LEVER POSITION:1']=1;near(prime(1),20,.1,'prime flow, lever forward');assert(ecu.outputMixture.get()>0);
 stop(20);prime(2);assert.equal(crank(5),null,'2 s is not enough at 20 F');stop(20);prime(15);assert.equal(crank(3),0,'15 s is');
 stop(65);prime(14);c=crank(5);assert.equal(P.blocked,'flooded');c=crank(12,true);console.log('flooded, clears after',c,'s with mixture lean and throttle open');assert(c>0&&c<12);
 for(const t of [45,55,65,80]){stop(t);S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=1;run(3);S['GENERAL ENG FUEL PUMP SWITCH EX1:1']=2;run(10);assert.equal(crank(3),0,`3 s PRIME, 10 s BOOST, start at ${t} F`)}

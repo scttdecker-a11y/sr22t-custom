@@ -9,6 +9,7 @@
         GND: 'GROUND',
         GROUND: 'GROUND',
         APP: 'APPROACH',
+        APPR: 'APPROACH',
         APPROACH: 'APPROACH',
         DEP: 'DEPARTURE',
         DEPARTURE: 'DEPARTURE',
@@ -53,6 +54,10 @@
                 const prefix = maxBaseLen ? b.substr(0, maxBaseLen).trim() : b;
                 return (prefix + ' ' + t).substr(0, 22);
             };
+            const approach = ty === 'APPROACH' || ty === 'DEPARTURE' || (!id && !nm) ? approachNameFor(freqMHz, ty === 'DEPARTURE') : ''; // SR22T Custom: FAA list, module 52
+            if (approach && (id || nm || !centerNameFor(freqMHz))) {
+                return approach;
+            }
             if (id) {
                 return mergeLabel(id, ty, 0);
             }

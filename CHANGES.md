@@ -1,3 +1,16 @@
+# 0.12.0
+From flight notes of December 29 on 0.11.0.
+- 50 (new): COM kHz knob. The simulator's COM_RADIO_FRACT_INC and _DEC do nothing when the standby frequency is not a valid channel, so
+  the next channel is now worked out here and set directly. An invalid standby is corrected after about two seconds.
+- 51, 52 (new), 08: approach control shown by the FAA's radio name (NASR, tools/build-approach.py) instead of one airport it serves.
+- 45: after the two start pages the MFD opens the fuel page, then Weight and Balance, then the map. ENT accepts each.
+- 38: CLR and a Map softkey leave the fuel page. The page lists the fueling steps. ENT confirms Weight and Balance.
+- 46: takeoff pitch 7 degrees (Cirrus Flight Operations Manual), stock 10.
+- 31: PRIME shows 20 GPH in total, at any power lever position and whatever the simulator reports itself.
+- 26: fuel range ring is on with a 45 minute reserve until the pilot changes it.
+- 32: a cockpit or panel signal named like a pump backup switch works the TKS backup pump. The stock switch's signal is not known.
+- 33: the Hardware page also shows COM knob signals and both standby frequencies.
+
 # 0.11.0
 - efb/, build-efb.mjs: breaker panel as an app on the MSFS 2024 tablet, using Microsoft's EFB library (@microsoft/msfs-efb-api). A toolbar
   panel like wazooda's needs a file only Microsoft's package tool can make. Clicks write a request, the MFD switches and reports back.

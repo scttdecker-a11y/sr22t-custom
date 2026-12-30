@@ -87,6 +87,13 @@
             fill(weightGal());
         };
 
+        // The airplane has a PUMP BKUP switch. If the cockpit's or a panel's sends a signal with that name, it works the backup pump.
+        bus.getSubscriber().on('hEvent').handle(function (h) {
+            if (!/B(AC)?KU?P/i.test(h) || !/PUMP|DEICE|TKS/i.test(h) || /DISPLAY/i.test(h)) return;
+            const on = /_ON$/i.test(h) ? true : /_OFF$/i.test(h) ? false : !(simNum('L:SR22T_TKS_PUMP_BKUP', 'bool') > 0);
+            SimVar.SetSimVarValue('L:SR22T_TKS_PUMP_BKUP', 'bool', on ? 1 : 0);
+        });
+
         bus.getSubscriber().on('simTime').atFrequency(2).handle(function (t) {
             try {
                 if (!calc) { attach(); if (!calc) return; }
