@@ -14,6 +14,8 @@ Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes th
 
 You need MSFS 2024 with the stock Cirrus SR22T. It does not work in MSFS 2020.
 
+**Download** the zip named `SR22T-Custom-Avionics-...` from the [Releases page](https://github.com/scttdecker-a11y/sr22t-custom/releases), under Assets. Don't use the green Code button or the "Source code" files there: those are the parts it is built from and won't load in the simulator.
+
 1. Close the simulator.
 2. Open your packages folder. Paste one of these into the File Explorer address bar:
    - **Steam:** `%APPDATA%\Microsoft Flight Simulator 2024\Packages\`
