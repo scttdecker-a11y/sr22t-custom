@@ -14,6 +14,8 @@ Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes th
 
 You need MSFS 2024 with the stock Cirrus SR22T. It does not work in MSFS 2020.
 
+**Fly the SR22T G6 Custom, not the stock SR22T.** This add-on is built on top of the simulator's own SR22T and uses its model, cockpit and engine, so the stock airplane must stay installed. It shows up as a second aircraft called **SR22T G6 Custom**. That is the one with everything on this page, and the one that has been tested. The stock SR22T is still there and still flies.
+
 **Download** the zip named `SR22T-Custom-Avionics-...` from the [Releases page](https://github.com/scttdecker-a11y/sr22t-custom/releases), under Assets. Don't use the green Code button or the "Source code" files there: those are the parts it is built from and won't load in the simulator.
 
 1. Close the simulator.
@@ -30,13 +32,15 @@ You need MSFS 2024 with the stock Cirrus SR22T. It does not work in MSFS 2020.
 
 Use `Community2024`, not `Community`. The older folder is for add-ons that also run in MSFS 2020.
 
-The avionics should also load in the stock SR22T. The ground handling and recorded voices are only in the custom aircraft.
+The avionics should also load in the stock SR22T, but without the ground handling, lower idle or recorded voices, and that hasn't had the same testing.
 
 **Paint jobs:** keep your liveries where they are. Those made for the MSFS 2024 SR22T should also be selectable on the custom aircraft. Older ones made for MSFS 2020 may show only as their own aircraft, without the custom ground handling and voices.
 
 **Uninstall:** delete the `sr22t-custom` folder. No simulator files are changed.
 
 ## Set up your controls
+
+The simulator treats SR22T G6 Custom as a separate aircraft. Controls you set up only for the stock SR22T don't carry over, so check them here first.
 
 In Settings, Controls, choose your device and search for these names:
 
