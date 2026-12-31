@@ -1,0 +1,32 @@
+name: Report a problem
+description: Something in SR22T Custom didn't work as you expected
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "0.12.0"
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Your hardware
+      placeholder: Yoke or stick, throttle, pedals and any panel, or mouse and keyboard
+    validations:
+      required: true
+  - type: input
+    id: addons
+    attributes:
+      label: Other add-ons in your Community and Community2024 folders
+  - type: textarea
+    id: happened
+    attributes:
+      label: What did you do, what did you expect and what happened?
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: For switch, knob or magneto problems, open Engine, Breakers, Hardware on the MFD first and include that page.

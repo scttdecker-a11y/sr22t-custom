@@ -2,7 +2,7 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.12.0, early test version, shared as is.** It passes automated tests against the simulator's avionics code. One pilot has flown it, most recently 0.11.0. The go-around worked as expected. The VNAV descent and oxygen use have not been confirmed in flight, nor has anything new in 0.12.0. Expect things to fix, and not every report may be fixed.
+**Status: 0.12.0, public beta, shared as is.** It passes automated tests against the simulator's avionics code, and one pilot has flown it through its flight checks in the simulator. VNAV descents and oxygen use have had the least testing. Expect things to fix, and not every report may be fixed.
 
 **Tested with:** a RealSimGear Cirrus Perspective panel, a Thrustmaster T.16000M stick with Thrustmaster pedals, and a Logitech G Saitek Pro Flight Throttle Quadrant. Other hardware, or a mouse and keyboard, should work but hasn't been tried.
 
