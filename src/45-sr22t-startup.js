@@ -37,7 +37,7 @@
             }
         } catch (e) {}
         const rows = [
-            ['System', 'SR22T Custom @@VERSION@@'],
+            ['System', 'SR22T Custom @@VERSION@@' + (updateState === 'newer' ? ', ' + updateVersion + ' is available' : updateState === 'current' ? ', up to date' : ''), updateState === 'newer'],
             ['Airframe', 'Cirrus SR22T'],
             ['Navigation', dates, old],
             ['Airport Directory', dates, old],
@@ -53,7 +53,7 @@
         if (!page) {
             return '<div class="hd">Databases</div><div class="sub">Check that nothing has expired</div><table>'
                 + startupDatabaseRows().map(function (r) { return '<tr><td>' + r[0] + '</td><td' + (r[2] ? ' class="old"' : '') + '>' + r[1] + '</td></tr>'; }).join('')
-                + '</table><div class="foot">For flight simulation only.</div>' + go;
+                + '</table><div class="foot">' + (updateState === 'newer' ? 'Get version ' + updateVersion + ' from the SR22T Custom Releases page on GitHub.<br>' : '') + 'For flight simulation only.</div>' + go;
         }
         return '<div class="hd">Envelope of Safety</div><div class="sub">Personal minimums by how current you are</div><table class="tall">'
             + '<tr><th>Pilot</th><th>Wind / crosswind / gust, kt</th><th>VFR day</th><th>VFR night</th><th>IFR</th></tr>'
@@ -80,6 +80,9 @@
             try { el.innerHTML = startupPageHtml(n); page = n; shownAt = Date.now(); el.style.display = 'block'; }
             catch (e) { page = -1; if (el) el.style.display = 'none'; }
         };
+
+        // The answer from GitHub can arrive while the first page is up.
+        onUpdateState = function () { if (page === 0) { try { el.innerHTML = startupPageHtml(0); } catch (e) {} } };
 
         const stock = component.handleHEvent;
         const prefix = component.props.eventPrefix;

@@ -2,7 +2,7 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.12.0, public beta, shared as is.** It passes automated tests against the simulator's avionics code, and one pilot has flown it through its flight checks in the simulator. VNAV descents and oxygen use have had the least testing. Expect things to fix, and not every report may be fixed.
+**Status: 0.13.0, test build, not released.** It passes automated tests against the simulator's avionics code, and one pilot has flown it through its flight checks in the simulator. VNAV descents and oxygen use have had the least testing. Expect things to fix, and not every report may be fixed.
 
 **Tested with:** a RealSimGear Cirrus Perspective panel, a Thrustmaster T.16000M stick with Thrustmaster pedals, and a Logitech G Saitek Pro Flight Throttle Quadrant. Other hardware, or a mouse and keyboard, should work but hasn't been tried.
 
@@ -208,6 +208,7 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 | Hardware Check page | Engine, Breakers, Hardware. Shows what your switches send, the fuel pump position, brake travel and the RPM drop on each magneto | N |
 | Mag Fix | On the same page. The simulator treats left and right magneto as toggles, so some rotary switches stop the engine. With the fix on, L and R mean run on that magneto. Leave it off if you turn the key with the mouse | N |
 | Power-up pages | Databases, with expired data in yellow, then personal minimums from Cirrus's 2011 Flight Operations Manual. For simulation only | N |
+| Update notice | The Databases page shows **up to date**, or the newer version's number if there is one on GitHub. It only tells you; you download it yourself. See [What it contacts](#what-it-contacts) | N |
 | HOME key | Always goes back to the map, even with a menu or pop-up open | W |
 | Map pointer | Snaps to features; info, Direct-To, load and measure | S |
 | Airport and Nearest pages | Softkeys for airport, runway, frequency, approach, departure and arrival; nearest frequencies and user waypoints | S |
@@ -271,6 +272,7 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 | `usableFuel` | Showing usable fuel only |
 | `comTuning` | The COM kHz knob correction |
 | `startupPages` | The two power-up pages, and going on to the fuel page. Off: the simulator's single page |
+| `updateNotice` | Asking GitHub whether there is a newer version |
 | `lvlKeyEngagesAutopilot` | LVL engages the autopilot |
 | `stabilizedApproachFix` | Stabilized approach corrections |
 | `esp` | ESP and its softkey |
@@ -313,6 +315,11 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 7. Start the simulator and fly **SR22T G6 Custom** as usual. The first flight in a new area downloads its terrain, which can take a minute or two.
 
 wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/releases) includes a Companion app that adds look-ahead terrain alerts, the terrain glide ring, more airport maps and ForeFlight route transfer. Install his SR20 aircraft with it, because its airport maps need that folder, and start the Companion before the simulator. It is his program, unchanged, and calls everything SR20.
+
+## What it contacts
+
+- **GitHub, once each time the MFD starts:** it reads a small file with the latest version number. It sends nothing about you, your airplane or your flight, and this project doesn't count or track anyone. As with any web page, GitHub itself sees your internet address. If you're offline, nothing shows. To turn it off, set `updateNotice` to false in [Settings](#settings).
+- **The optional Companion app,** on your own PC only.
 
 ## Known limits
 

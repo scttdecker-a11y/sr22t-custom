@@ -1,3 +1,7 @@
+# 0.13.0 (in progress)
+- 53 (new), 45: update notice. The MFD reads latest-version.json from the main branch once at start and the Databases page shows the
+  result. Only three plain numbers are accepted from it. Publish the release first, then change latest-version.json on main.
+
 # 0.12.0
 From flight notes of December 29 on 0.11.0.
 - 50 (new): COM kHz knob. The simulator's COM_RADIO_FRACT_INC and _DEC do nothing when the standby frequency is not a valid channel, so

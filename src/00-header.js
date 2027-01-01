@@ -3,7 +3,7 @@
  *
  * Modules 01-08 are derived from msfs-g1000nxi-enhancements v2.2.12 by slavadon and contributors
  * (MIT licence, see licenses/ in the source folder). Changes to those modules are listed in CHANGES.md.
- * Modules 20-39, 44-46 and 49-52 are new code. Modules 40-43, 47 and 48 come from the SR20 Realism Mod by wazooda (CC BY-NC 4.0, non-commercial).
+ * Modules 20-39, 44-46 and 49-53 are new code. Modules 40-43, 47 and 48 come from the SR20 Realism Mod by wazooda (CC BY-NC 4.0, non-commercial).
  * No simulator files are modified or redistributed.
  */
 (function () {
@@ -19,6 +19,7 @@
         headingSync: true,              // HDG knob pushed while flying a NAV course: the bug follows the heading
         usableFuel: true,               // gauges and fuel alerts leave out the fuel the engine cannot use
         startupPages: true,             // the two MFD pages to acknowledge at power-up
+        updateNotice: true,             // the Databases page says when a newer version is on GitHub
         lvlKeyEngagesAutopilot: true,   // LVL levels both axes, clears armed modes and engages the autopilot
         stabilizedApproachFix: true,    // corrects stock stabilized-approach annunciation bugs
         esp: true,                      // stability and protection, on at every power-up; softkey on AUX - System Setup

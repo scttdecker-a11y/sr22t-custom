@@ -90,6 +90,7 @@
             step('electrical guard', function () { installElectricalGuard(binder); });
             step('breaker effects', function () { installBreakerEffects(binder); });
             step('COM tuning', function () { installComTuning(binder); });
+            step('update notice', checkForUpdate);
             step('breaker link', function () { installBreakerLink(binder); });
             step('ESP marks', function () { installEspMarks(binder); });
             step('CDI startup', function () { installCdiStartup(binder); });
