@@ -2,13 +2,13 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.12.0, public beta, shared as is.** It passes automated tests against the simulator's avionics code, and one pilot has flown it through its flight checks in the simulator. VNAV descents and oxygen use have had the least testing. Expect things to fix, and not every report may be fixed.
+**Status: 0.12.0, public beta, shared as is.** It passes automated tests against the simulator's avionics code, and one pilot has flown it through its flight checks in the simulator. VNAV descents and oxygen use have had the least testing. Expect things to fix, and not every report may be fixed. See [known issues](#known-issues-in-0120).
 
 **Tested with:** a RealSimGear Cirrus Perspective panel, a Thrustmaster T.16000M stick with Thrustmaster pedals, and a Logitech G Saitek Pro Flight Throttle Quadrant. Other hardware, or a mouse and keyboard, should work but hasn't been tried.
 
 **For flight simulation only.** Do not use it for real-world flight, navigation or training credit.
 
-**Contents:** [Install](#install) · [Controls](#set-up-your-controls) · [First start](#your-first-start) · [Fuel between flights](#fuel-tks-and-oxygen-between-flights) · [All features](#all-features) · [Alerts](#alerts) · [Settings](#settings) · [Companion app](#optional-companion-app) · [Limits](#known-limits) · [Report a problem](#reporting-a-problem) · [Contributors](#contributors) · [Credits](#credits-and-license)
+**Contents:** [Install](#install) · [Controls](#set-up-your-controls) · [First start](#your-first-start) · [Fuel between flights](#fuel-tks-and-oxygen-between-flights) · [All features](#all-features) · [Alerts](#alerts) · [Settings](#settings) · [Companion app](#optional-companion-app) · [Known issues](#known-issues-in-0120) · [Limits](#known-limits) · [Report a problem](#reporting-a-problem) · [Contributors](#contributors) · [Credits](#credits-and-license)
 
 ## Install
 
@@ -313,6 +313,22 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 7. Start the simulator and fly **SR22T G6 Custom** as usual. The first flight in a new area downloads its terrain, which can take a minute or two.
 
 wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/releases) includes a Companion app that adds look-ahead terrain alerts, the terrain glide ring, more airport maps and ForeFlight route transfer. Install his SR20 aircraft with it, because its airport maps need that folder, and start the Companion before the simulator. It is his program, unchanged, and calls everything SR20.
+
+## Known issues in 0.12.0
+
+Found in a code review after release. Fixes are written and will be in 0.13.0 once they have been flown. Nobody has reported these in flight yet.
+
+| Issue | What to do until then |
+|---|---|
+| **VNAV:** if a different descent comes up within 5 minutes of TOD, as after a changed clearance, it can start without your VNV press | Check the selected altitude after every change. To stay level, press VNV until VPTH is off |
+| **Takeoff:** an "off" command for HDG, NAV or FLC between takeoff and 400 ft can be ignored, and the mode still takes over at 400 ft. Some hardware sends this kind of command | Cancel modes before takeoff or after 400 ft, and read the modes at the top of the PFD as you pass 400 ft |
+| **Early go-around:** TO/GA before the final approach fix gives the go-around modes but doesn't start the missed approach | Press NAV to stay on the approach track. Past the final approach fix, use Activate Missed Approach on the PROC page |
+| **Stall warning:** the STALL message can show before ESP, LVL and underspeed protection react. LVL pressed during the simulator's stall warning doesn't engage, but drops your other modes | Recover by hand at the first STALL message |
+| **ESP:** holding the autopilot disconnect button doesn't release the force | Turn ESP off: AUX, System Setup, ESP |
+| **COM tuning:** turning the kHz knob within half a second of swapping frequencies counts from the old standby | Pause before tuning, and read the standby before you swap |
+| **Vertical profile:** after an internal error the picture can freeze | If it stops moving, don't use it. Reload the flight |
+| **HIGH BOOST:** the extra fuel flow shows on the gauge but doesn't leave the tanks | Expect a little more fuel on board than the gauge suggests |
+| **Hypoxia check:** heading bug sync can count as pilot activity and delay the prompts. The automatic descent can also show a level-off that it only passed through | Turn heading bug sync off to practice this |
 
 ## Known limits
 
