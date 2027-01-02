@@ -2374,22 +2374,23 @@
                 out.push(`<polygon points="${r.corners.map(p => X(p) + ',' + Y(p)).join(' ')}" fill="#9a9a9a" stroke="${sel ? '#00ffff' : 'none'}" stroke-width="${sel ? 6 : 0}"/>`);
             }
             // taxiway labels: one per connected run of a name (Sr20SwMaps.labelSpots), white on dark blue as on Fig. 8-52
+            const plain = t => String(t).replace(/[&<>"]/g, '');   // SR22T: names come from a data file and go into markup
             const placed = [];
             for (const sg of (doc ? Sr20SwMaps.labelSpots(doc) : [])) {
                 const px = +X(sg), py = +Y(sg);
                 if (placed.some(q => (q.l === sg.label && Math.hypot(q.x - px, q.y - py) < 160) || Math.hypot(q.x - px, q.y - py) < 26)) { continue; }
                 placed.push({ l: sg.label, x: px, y: py });
                 const lw = 12 + 9 * sg.text.length;
-                out.push(`<rect x="${px - lw / 2}" y="${py - 10}" width="${lw}" height="20" rx="5" fill="#1d4fc4" stroke="#d6e0ff" stroke-width="1"/><text x="${px}" y="${py + 5}" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">${sg.text}</text>`);
+                out.push(`<rect x="${px - lw / 2}" y="${py - 10}" width="${lw}" height="20" rx="5" fill="#1d4fc4" stroke="#d6e0ff" stroke-width="1"/><text x="${px}" y="${py + 5}" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">${plain(sg.text)}</text>`);
             }
             for (const r of rws) {
                 for (const [end, name] of [[r.lowEnd, r.names[0]], [r.highEnd, r.names[1]]]) {
                     if (!name) { continue; }
                     const sel = name === selected;
-                    out.push(`<text x="${X(end)}" y="${(+Y(end) + 5).toFixed(1)}" font-size="15" fill="${sel ? '#00ffff' : '#ffffff'}" text-anchor="middle" stroke="#000" stroke-width="0.6">${name}</text>`);
+                    out.push(`<text x="${X(end)}" y="${(+Y(end) + 5).toFixed(1)}" font-size="15" fill="${sel ? '#00ffff' : '#ffffff'}" text-anchor="middle" stroke="#000" stroke-width="0.6">${plain(name)}</text>`);
                 }
             }
-            out.push(`<text x="8" y="20" font-size="16" fill="#ffffff">${ident || ''}</text></svg>`);
+            out.push(`<text x="8" y="20" font-size="16" fill="#ffffff">${plain(ident || '')}</text></svg>`);
             el.innerHTML = out.join('');
         }
     }

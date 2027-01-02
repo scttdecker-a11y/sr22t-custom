@@ -155,6 +155,17 @@
             bus.getSubscriber().on('key_intercept').handle(function (d) { if (d.key === 'ENGINE_AUTO_START') pump.bypass = 120; });
         });
 
+        // The simulator burns only its own flow. The rest leaves the selected tank in small steps, which the fuel computer sees as fuel used.
+        let owed = 0;
+        const burnExtra = function (gph, dt) {
+            owed = gph > 0 ? owed + gph * dt / 3600 : 0;
+            if (owed < 0.02) return;
+            const name = { 2: 'FUEL TANK LEFT MAIN QUANTITY', 3: 'FUEL TANK RIGHT MAIN QUANTITY' }[simNum('FUEL TANK SELECTOR:1', 'number')];
+            const now = name ? simNum(name, 'gallons') : 0;
+            if (now > owed) SimVar.SetSimVarValue(name, 'gallons', now - owed);
+            owed = 0;
+        };
+
         bus.getSubscriber().on('simTime').atFrequency(10).handle(function (t) {
             try {
                 if (!ecu || !temps) attach();
@@ -171,10 +182,11 @@
                         throttle: simNum('GENERAL ENG THROTTLE LEVER POSITION:1', 'percent over 100'), starter: simNum('GENERAL ENG STARTER:1', 'bool') > 0,
                         chtF: simNum('RECIP ENG CYLINDER HEAD TEMPERATURE:1', 'fahrenheit'), requirePrime: SR22T_CFG.primeRequired
                     });
-                    // The mixture control cannot go past full rich, so any flow above that is only added to the gauge.
+                    // The mixture control cannot go past full rich, so any flow above that is added to the gauge and taken from the tank here.
                     const command = ecu && ecu.__sr22tTable ? ecu.__sr22tTable.get(map) * lever * pump.mult : 0;
                     extra = running ? (command > 1 ? ff * ((command + RATIO_OFFSET) / (1 + RATIO_OFFSET) - 1) : 0) : pump.dryFlow ? pump.dryFlow - ff : 0;   // the gauge shows dryFlow, whatever the simulator reports
                     SimVar.SetSimVarValue('L:SR22T_FF_EXTRA', 'number', Math.round(extra * 100) / 100);
+                    burnExtra(extra, dt);
                     SimVar.SetSimVarValue('L:SR22T_FUEL_PUMP_STATE', 'number', pump.pump);
                     SimVar.SetSimVarValue('L:SR22T_FUEL_VAPOR', 'number', Math.round(pump.vapor * 100) / 100);
                 }

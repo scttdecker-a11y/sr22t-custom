@@ -30,10 +30,12 @@
             return function (radio) {
                 if (!radio || radio.radioType !== 'COM') return stock.apply(this, arguments);
                 // Several clicks can come before the simulator reports the first one back.
-                const now = Date.now(), p = sent[radio.index], khz = p && now - p.at < 400 ? p.khz : standby(radio.index);
+                // A standby that is none of those values was swapped or set some other way, and counts from there.
+                const now = Date.now(), p = sent[radio.index], shown = standby(radio.index);
+                const waiting = p && now - p.at < 400 && p.steps.indexOf(shown) >= 0, khz = waiting ? p.khz : shown;
                 if (!inBand(khz)) return stock.apply(this, arguments);
                 const next = comStep(khz, dir, simNum('COM SPACING MODE:' + radio.index, 'enum') === 1);
-                sent[radio.index] = { khz: next, at: now };
+                sent[radio.index] = { khz: next, at: now, steps: (waiting ? p.steps : [khz]).concat(next) };
                 this.freqSet(radio, 1, (next / 1000).toFixed(3));
                 return undefined;
             };

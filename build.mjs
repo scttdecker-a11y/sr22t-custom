@@ -1,5 +1,5 @@
-import fs from 'fs'; import path from 'path'; import {execFileSync} from 'child_process';
-const root=path.dirname(new URL(import.meta.url).pathname), pkg=path.join(root,'package','sr22t-custom-avionics');
+import {fileURLToPath} from 'url'; import fs from 'fs'; import path from 'path'; import {execFileSync} from 'child_process';
+const root=path.dirname(fileURLToPath(import.meta.url)), pkg=path.join(root,'package','sr22t-custom-avionics');
 const js='html_ui/SR22TCustom/sr22t-custom.js', xml='html_ui/Plugins/sr22t-custom-avionics.xml';
 fs.rmSync(path.join(root,'package'),{recursive:true,force:true});
 for(const f of [js,xml])fs.mkdirSync(path.dirname(path.join(pkg,f)),{recursive:true});

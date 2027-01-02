@@ -15,8 +15,11 @@
 
     function checkForUpdate() {
         if (!SR22T_CFG.updateNotice || !isMfdContext || typeof fetch !== 'function') return;
-        const timeout = new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error('timeout')); }, UPDATE_TIMEOUT_MS); });
-        Promise.race([fetch(UPDATE_URL, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); }), timeout])
+        const stop = typeof AbortController === 'function' ? new AbortController() : null, options = { cache: 'no-store' };
+        if (stop) options.signal = stop.signal;
+        let timer;
+        const timeout = new Promise(function (resolve, reject) { timer = setTimeout(function () { reject(new Error('timeout')); if (stop) stop.abort(); }, UPDATE_TIMEOUT_MS); });
+        Promise.race([fetch(UPDATE_URL, options).then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); }), timeout])
             .then(function (d) {
                 // Only three plain numbers are accepted, so nothing else in the file can reach the display.
                 const v = d && d.version;
@@ -25,5 +28,6 @@
                 updateState = isLaterVersion(v, '@@VERSION@@') ? 'newer' : 'current';
                 if (onUpdateState) onUpdateState();
             })
-            .catch(function () {});
+            .catch(function () {})
+            .then(function () { clearTimeout(timer); });
     }

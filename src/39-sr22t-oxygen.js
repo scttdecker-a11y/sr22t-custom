@@ -104,7 +104,9 @@
             c.oxygenSubject.setConsumer(c.props.bus.getSubscriber().on('sr22t_oxy_psi').withPrecision(0));
         } else if (isPfdContext && c.props && c.props.id === '2nd-eis-oxy-psi' && c.props.value && typeof c.props.value.set === 'function') {
             c.__sr22tOxy = true;
-            oxygenRows.push(c.props.value);
+            const row = c.props.value;
+            oxygenRows.push(row);
+            onDestroyed(c, function () { const i = oxygenRows.indexOf(row); if (i >= 0) oxygenRows.splice(i, 1); });
         }
     }
 

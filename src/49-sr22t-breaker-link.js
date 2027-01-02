@@ -71,7 +71,8 @@
 
     // ---- The breaker panel on the tablet (efb/ in the source folder) ----
     // The tablet is a separate program, so the two talk through variables. The MFD does the switching and publishes the result.
-    //   L:SR22T_CB_REQ      written by the tablet: 1 + breaker number, or 900 for Reset All; the MFD sets it back to 0
+    //   L:SR22T_CB_REQ      written by the tablet: a running number x 1000, plus 1 + breaker number, or 900 for Reset All; the MFD
+    //                       sets it back to 0. The running number makes two clicks on one breaker two requests.
     //   L:SR22T_CB_P0/P1    pulled, D0/D1 bus dead, F0/F1 stuck: one bit per breaker, 30 in each
     //   L:SR22T_CB_COUNT    number of breakers, L:SR22T_CB_BEAT changes while the MFD is running
     const CB_WORD = 30, CB_RESET_ALL = 900;
@@ -88,13 +89,13 @@
                 const panel = sr22tBreakers;
                 if (!panel) return;
                 const req = Math.round(simNum('L:SR22T_CB_REQ', 'number'));
-                if (!req) handled = 0;
-                else if (req !== handled) {
+                if (req && req !== handled) {
+                    const what = req % 1000;
                     handled = req;
-                    if (req === CB_RESET_ALL) panel.resetAll();
-                    else if (panel.breakers[req - 1]) panel.toggle(panel.breakers[req - 1]);
-                    put('REQ', 0);
+                    if (what === CB_RESET_ALL) panel.resetAll();
+                    else if (panel.breakers[what - 1]) panel.toggle(panel.breakers[what - 1]);
                 }
+                if (req) put('REQ', 0);
                 const E = electrical && electrical.active ? electrical : null, w = { P: [0, 0], D: [0, 0], F: [0, 0] };
                 panel.breakers.forEach(function (b, i) {
                     const k = Math.floor(i / CB_WORD), bit = 1 << (i % CB_WORD);

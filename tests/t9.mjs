@@ -22,6 +22,8 @@ if(rendered){const vsd=d.querySelector('.sr22t-vsd'),rings=d.querySelector('.sr2
  assert(texts.some(t=>/^VSD AUTO/.test(t)));assert(e.errs.length===0,JSON.stringify(e.errs));
  {const v=fms.verticalPathCalculator.getVerticalFlightPlan(0);const q=v.segments.flatMap(x=>x.legs).map(l=>[l.name,+l.fpa.toFixed(2),Math.round(l.altitude/.3048),(l.distance/1852).toFixed(1)]);console.log('vnav legs',JSON.stringify(q),'last descent',v.lastDescentConstraintLegIndex);
   const L=62+26,pw=876-62-14-26;const mv=calls.map((c,i)=>[c,calls[i+1]]).filter(([a,b])=>a[0]==='moveTo'&&b?.[0]==='lineTo'&&a[1]!==b[1]&&a[2]!==b[2]&&a[1]>L-1&&b[2]>a[2]);assert(mv.length>0,'descent path line drawn');console.log('path lines per frame',mv.length/3)}
+ // an error clears the picture, says so if it lasts, and drawing comes back by itself
+ {const nr=page.mapRangeModule.nominalRange,get=nr.get;nr.get=()=>{throw Error('x')};calls.length=0;tick(1);assert(calls.some(c=>c[0]==='clearRect'||c[0]==='fillRect')&&!calls.some(c=>/^VSD AUTO/.test(c[1])),'cleared');tick(5);assert(calls.some(c=>/NOT AVAILABLE/.test(c[1])));nr.get=get;clock+=6000;calls.length=0;tick(2);assert(calls.some(c=>/^VSD AUTO/.test(c[1])),'back');assert.equal(e.errs.length,1,'reported once');e.errs.length=0;console.log('PASS profile: never stale, recovers')}
  page.onViewClosed();calls.length=0;tick(3);assert.equal(calls.length,0,'nothing is drawn while the page is closed');inset.getItem(0).handler();assert.equal(vsd.style.display,'none');console.log('PASS map overlays on the real navigation map page');}
 // ---- PFD
 {const p=load('PFD');const {msfssdk:s}=p.w;let clock=Date.now();p.w.Date.now=()=>clock;const slot=p.w.document.createElement('div');slot.id='CenterBarBottomMiddle';p.w.document.body.append(slot);

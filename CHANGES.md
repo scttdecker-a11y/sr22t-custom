@@ -1,4 +1,20 @@
 # 0.13.0 (in progress)
+After an independent audit (OpenAI Codex, 21 findings) and a second review against the guide (190-02183-03) and the Cirrus supplements.
+Bench-tested only, tests t35 and t36; none of this has been flown.
+- 22: a different descent while VPTH stays armed needs its own acknowledgement. Re-arming after a level-off still counts as one.
+- 46: an explicit "off" clears a mode armed for takeoff in the air too. TO/GA starts the missed approach from any leg of the approach;
+  the PROC page keeps the stock rule. An error in the go-around step gives it back to stock. Setting: earlyMissedApproach.
+- 30, 20, 21, 24: one stall signal for the STALL message, LVL, ESP and underspeed protection. LVL refused in a stall changes nothing.
+- 21: AP DISC held interrupts ESP through the simulator's own interrupt. Direct controls (Hardware page) load without ESP, so the axes
+  are not intercepted. The Hardware page also shows the control delay and both stall signals.
+- 24, 30: failures fall back to stock guidance and to the stock alert conditions. A result that is not a number is never flown.
+- 25: heading bug sync and automatic course changes no longer count as pilot activity. The automatic descent advances only when an
+  altitude is held, holds altitude if a capture was missed, and does not show as descending without a descent.
+- 26: the vertical profile and the rings are cleared on an error and come back by themselves. The fuel ring counts HIGH BOOST flow.
+- 31: fuel flow above the simulator's own is taken from the tank in use.
+- 50: a COM swap followed at once by tuning counts from the new standby. 49, efb: each breaker request has a number.
+- 44: fuel and TKS are put back separately. 32, 39, efb: nothing keeps running for a page that is gone. 53: the request is cancelled
+  on timeout. 40: airport names are written as plain text. Build scripts work from a folder with spaces. LICENSE-SR22T-Custom.txt added.
 - 53 (new), 45: update notice. The MFD reads latest-version.json from the main branch once at start and the Databases page shows the
   result. Only three plain numbers are accepted from it. Publish the release first, then change latest-version.json on main.
 

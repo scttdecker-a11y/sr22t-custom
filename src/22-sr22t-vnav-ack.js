@@ -1,6 +1,6 @@
     // ===== Module 22: VNAV descent acknowledgement =====
     // In ALT with VPTH armed more than 5 minutes before top of descent, the descent is captured only if acknowledged
-    // within the last 5 minutes: turn ALT SEL, or press VNV. VPTH flashes for the last minute until then.
+    // within the last 5 minutes: turn ALT SEL, or press VNV. VPTH flashes for the last minute until then (190-02183-03 pp. 403-404).
 
     const ACK_WINDOW_S = 300;
     let vnavAckComputer = null;
@@ -30,8 +30,10 @@
             const time = tod.distanceFromTod / 1852 / gs * 3600;
             if (!s.cur || s.cur.id !== tod.todConstraintIndex || !s.armed) {
                 if (s.cur && s.cur.id !== tod.todConstraintIndex) s.prev = s.cur;
-                // Arming inside the window counts as the acknowledgement.
-                s.cur = { id: tod.todConstraintIndex, time: time, acked: time <= ACK_WINDOW_S, minute: false, at: Date.now() };
+                // Arming inside the window counts as the acknowledgement, also when the autopilot arms VPTH again after a level-off.
+                // A different descent while VPTH stays armed needs its own; only the same descent under a new number keeps it.
+                const old = s.cur, same = s.armed && old && old.acked && old.time > 5 && Math.abs(old.time - time) < 20;
+                s.cur = { id: tod.todConstraintIndex, time: time, acked: !!same || (!s.armed && time <= ACK_WINDOW_S), minute: false, at: Date.now() };
             }
             s.cur.time = time;
             s.cur.at = Date.now();

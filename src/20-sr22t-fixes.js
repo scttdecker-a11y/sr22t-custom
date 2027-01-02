@@ -31,17 +31,14 @@
             proto.lateralPressed = function (data) {
                 const isLvl = !!data && data.mode === LAT.LEVEL && data.set !== false;
                 const wasActive = isLvl && this.apValues.lateralActive.get() === LAT.LEVEL;
+                // GFC 700 supplement: LVL will not engage while the stall warning is active. Asked first, so a refused press changes nothing.
+                if (isLvl && !wasActive && !Simplane.getIsGrounded() && stallWarning()) return undefined;
                 if (isLvl && !wasActive && !Simplane.getIsGrounded() && this.isApproachModeOn && this.isApproachModeOn.get()
                     && typeof this.deactivateApproachMode === 'function') {
                     this.deactivateApproachMode(false);
                 }
                 const res = origLateral.apply(this, arguments);
                 if (!isLvl || wasActive || Simplane.getIsGrounded()) return res;
-                // GFC 700 supplement: LVL will not engage while the stall warning is active.
-                if (SimVar.GetSimVarValue('STALL WARNING', 'bool')) {
-                    this.deactivateArmedOrActiveLateralMode(LAT.LEVEL);
-                    return res;
-                }
 
                 const lvl = this.lateralModes.get(LAT.LEVEL);
                 if (!lvl || lvl.state === sdk.DirectorState.Inactive) return res;

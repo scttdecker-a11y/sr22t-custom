@@ -2,7 +2,7 @@
 
 Free add-on for the Cirrus SR22T in Microsoft Flight Simulator 2024. It makes the G1000, the autopilot and the airplane's systems behave more like the real SR22T G6. It combines the best parts of two community mods with new work based on the SR22T POH and the Garmin Perspective+ Pilot's Guide.
 
-**Status: 0.13.0, test build, not released.** It passes automated tests against the simulator's avionics code, and one pilot has flown it through its flight checks in the simulator. VNAV descents and oxygen use have had the least testing. Expect things to fix, and not every report may be fixed.
+**Status: 0.13.0, test build, not released.** It passes automated tests against the simulator's avionics code, and one pilot has flown the version before it through its flight checks in the simulator. VNAV descents and oxygen use have had the least testing. Expect things to fix, and not every report may be fixed.
 
 **Tested with:** a RealSimGear Cirrus Perspective panel, a Thrustmaster T.16000M stick with Thrustmaster pedals, and a Logitech G Saitek Pro Flight Throttle Quadrant. Other hardware, or a mouse and keyboard, should work but hasn't been tried.
 
@@ -97,7 +97,7 @@ You can also change fuel on the simulator's own weight page. Then press Sync on 
 | TIT and EGT | The stock airplane never calculates TIT. Now about 1,315 °F at full power and 1,715 °F at 30.2 in. and 19.3 GPH, matching readings published by Cirrus. The cyan target sits 50 to 75 °F below peak | N |
 | Cylinder bar colors | On the engine page and the strip beside the map: CHT white below 240 °F, green to 420, yellow to 460, red above. TIT red above 1,750 °F. Stock bars are always green | N |
 | Detonation limit | Starts at the 460 °F red line. Stock starts at 410 °F, below the yellow arc | N |
-| Fuel pump, engine running | BOOST is the normal setting and gives the normal fuel flow. OFF takes away about 1 GPH. HIGH BOOST adds about 4, but works only at 24 in. and above from 10,000 ft up; otherwise you get BOOST | N |
+| Fuel pump, engine running | BOOST is the normal setting and gives the normal fuel flow. OFF takes away about 1 GPH. HIGH BOOST adds about 4, which also leaves the tank in use, but works only at 24 in. and above from 10,000 ft up; otherwise you get BOOST | N |
 | Priming | With the engine stopped, PRIME shows 20 GPH on the gauge, wherever the power lever is. BOOST shows a quarter of that and never floods the engine | N |
 | Fuel vapor | Hot and high with the pump off, fuel flow can surge and drop. Use BOOST, or HIGH BOOST above 18,000 ft | N |
 | Priming and flooding | See [Your first start](#your-first-start) | N |
@@ -147,19 +147,19 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 
 | Feature | What it does | From |
 |---|---|---|
-| TO/GA on the ground | TO shows for both modes, wings level and 7° nose up. Then press HDG or NAV, and FLC: they show in white and take over at 400 ft AGL | N |
-| TO/GA in the air | GA shows for both modes, wings level and 7° nose up, and the autopilot stays on. With an approach loaded, it also starts the missed approach and puts the CDI on GPS. Press NAV once to follow it, then a climb mode. Be ready to fly by hand the first time | W, N |
+| TO/GA on the ground | TO shows for both modes, wings level and 7° nose up. Then press HDG or NAV, and FLC: they show in white and take over at 400 ft AGL. An "off" command for a white mode clears it, in the air too; pressing its key again after takeoff selects it at once | N |
+| TO/GA in the air | GA shows for both modes, wings level and 7° nose up, and the autopilot stays on. On any leg of the approach, before the final approach fix too, it also starts the missed approach and puts the CDI on GPS. Before the missed approach point the route runs on along the approach first. Press NAV once to follow it, then a climb mode. Be ready to fly by hand the first time | W, N |
 | ROL and PIT after TO/GA | Turning the NOSE UP/DN wheel, the thumbwheel on the autopilot panel, returns you to pitch and roll hold. So does a second press of the button. Two signals within half a second count as one press | N |
 | LVL | Engages the autopilot, levels both axes and clears armed modes. Won't engage during a stall warning | N |
 | Underspeed protection | In VS, VNAV, PIT and FLC it holds MINSPD. In ALT, GS, GP and TO/GA it levels the wings and gives up altitude for airspeed at the stall warning until you add power | N |
 | Overspeed protection | Raises the nose at 185 KIAS or Mach .42 | N |
 | MINSPD | Flashes at 80 KIAS clean, 76 at 50% flaps, 70 at 100% (85 and 81 with ice protection on) | N |
-| ESP | AUX, System Setup, ESP. Autopilot off, it pushes back past 45° bank, 17.5° up, 15.5° down, 200 KIAS or at the stall warning. White bars mark 45° on the roll scale while it is armed. Inactive below 150 ft AGL. On at every power-up; the softkey turns it off until the next one, for steep turns and stalls | N, W |
+| ESP | AUX, System Setup, ESP. Autopilot off, it pushes back past 45° bank, 17.5° up, 15.5° down, 200 KIAS or at the stall warning. White bars mark 45° on the roll scale while it is armed. Inactive below 150 ft AGL. On at every power-up; the softkey turns it off until the next one, for steep turns and stalls. Holding the autopilot disconnect button lets the force go; see [Known limits](#known-limits) | N, W |
 | Automatic LVL | Engages if ESP has worked for 20 of the last 40 seconds | N |
 | Hypoxia check | Autopilot on above 14,900 ft with no key pressed: ARE YOU ALERT?, then an alert, then a descent to 14,000 and 12,500 ft. Any softkey or knob resets it before the descent. It does not look at terrain | N |
 | Disconnect colors | AP flashes yellow for 5 seconds if you did it, red and white until you press disconnect if the system did | W |
 | Trim disconnect | Electric trim disconnects the autopilot | W |
-| VNAV descent | As in the Perspective+ guide, page 441: in ALT, press VNV once or turn ALT SEL within 5 minutes of TOD, or the airplane stays level. VPTH flashes in the last minute until you do. The Cncl VNV softkey counts as VNV. Earlier than 5 minutes, or a second time, VNV turns VPTH off. There is no descent path before a hold; it starts after it | N |
+| VNAV descent | As in the Perspective+ guide, page 441: in ALT, press VNV once or turn ALT SEL within 5 minutes of TOD, or the airplane stays level. VPTH flashes in the last minute until you do. The Cncl VNV softkey counts as VNV. A different descent, as after an amended clearance, needs its own press. After a level-off the autopilot arms VPTH again by itself, and a next descent within 5 minutes needs no press. Earlier than 5 minutes, or a second time, VNV turns VPTH off. There is no descent path before a hold; it starts after it | N |
 | Heading bug sync | Push the HDG knob while flying a GPS, VOR or localizer course: the bug follows your heading, so changing to HDG doesn't turn you. Push again or turn the knob to stop. Pushed in a banked HDG turn, it rolls out on the present heading | W |
 | Pathways after a missed approach | Past the missed approach point, the synthetic vision boxes go to the selected altitude. Stock keeps them on the old glidepath | W |
 | GPS to localizer switching | Automatic, with reliable glideslope capture | S |
@@ -205,7 +205,7 @@ Weights, engine power, propeller and aerodynamics are the stock SR22T's.
 |---|---|---|
 | Vertical Situation Display | Map Opt, Inset, VSD. Side view of the route; Auto, FPL and TRK modes. No terrain yet | N |
 | Circuit Breakers page | See Electrical system above | N |
-| Hardware Check page | Engine, Breakers, Hardware. Shows what your switches send, the fuel pump position, brake travel and the RPM drop on each magneto | N |
+| Hardware Check page | Engine, Breakers, Hardware. Shows what your switches send, the fuel pump position, brake travel, the RPM drop on each magneto, whether AP DISC is seen as held, and how long the controls take to respond. **Direct** leaves ESP out from the next flight on, so your pitch and roll controls go straight to the simulator | N |
 | Mag Fix | On the same page. The simulator treats left and right magneto as toggles, so some rotary switches stop the engine. With the fix on, L and R mean run on that magneto. Leave it off if you turn the key with the mouse | N |
 | Power-up pages | Databases, with expired data in yellow, then personal minimums from Cirrus's 2011 Flight Operations Manual. For simulation only | N |
 | Update notice | The Databases page shows **up to date**, or the newer version's number if there is one on GitHub. It only tells you; you download it yourself. See [What it contacts](#what-it-contacts) | N |
@@ -236,7 +236,7 @@ These are new, or corrected to match the POH. The messages from ALTITUDE SEL to 
 
 | Alert | When |
 |---|---|
-| STALL | About 5 knots before the stall. Stock shows it at the stall |
+| STALL | About 5 knots before the stall. Stock shows it at the stall. ESP, LVL and underspeed protection use the same signal |
 | MINSPD, MAXSPD, UNDERSPEED PROTECT ACTIVE | See Autopilot above |
 | OIL PRESS caution | 10 to 30 psi, only at or above 1,000 RPM |
 | FLAP OVERSPEED | Above 155 KIAS at 50%, 115 at 100%, for 5 seconds |
@@ -266,6 +266,7 @@ Open `Community2024\sr22t-custom\html_ui\SR22TCustom\sr22t-custom.js` in Notepad
 | Setting | Controls |
 |---|---|
 | `goAroundKeepsAutopilot` | TO/GA leaves the autopilot on |
+| `earlyMissedApproach` | TO/GA starting the missed approach before the final approach fix |
 | `togaModes` | Arming modes on the ground, the double-press guard, and pressing NAV yourself after a go-around |
 | `reminderMessages` | ALTITUDE SEL to SFC WATCH INHIB in the table above |
 | `headingSync` | Heading bug sync |
@@ -332,7 +333,9 @@ wazooda's [SR20 Realism Mod](https://github.com/wazooda/SR20-Realism-Mod/release
 - **Fuel between flights:** there is one saved amount, whichever livery you fly. People and bags are not saved.
 - **Oxygen:** Mountain High publishes O2D2 use from 10,000 ft up; lower down, in D5 or N mode, it is an estimate. Flowmeter and PreciseFlow figures were read off charts. OXYGEN FAULT below 200 PSI is an estimate.
 - **TKS:** based on the SR22 supplement, because the SR22T's own was not available. Which breaker feeds which pump is an assumption.
-- **ESP:** holding the disconnect button to interrupt it isn't modeled. Your pitch and roll controls pass through the avionics from the moment the flight loads, so do the full and free controls check before takeoff.
+- **ESP:** your pitch and roll controls pass through the avionics from the moment the flight loads, so do the full and free controls check before takeoff. Choose Direct on the Hardware page to avoid that, without ESP. Holding the disconnect button works only if your button reports being held: the Hardware page shows AP DISC held, YES. AUTOPILOT_DISENGAGE_SET with 1 for down and 0 for up does; a button that sends AUTOPILOT OFF once doesn't.
+- **Early missed approach:** follows the Perspective+ guide, pages 260 and 389. How the simulator flies it has not been checked in flight.
+- **Balked landing:** the handbook says to disconnect the autopilot first (page 4-25). The autopilot supplement allows a coupled go-around. Fly it the way you were taught.
 - **Tablet breaker panel:** it needs the MFD running. The app icon also shows in other airplanes, where the panel stays grey. With the FUEL QTY or ENGINE INSTR breaker out, the low fuel alerts still work from the simulator's tanks.
 - **Avionics failures:** slavadon's failure engine is included, but there is no panel here to trigger failures.
 - **Glide ring:** assumes no wind and, without the Companion app, flat ground below you.

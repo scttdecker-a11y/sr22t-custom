@@ -11,7 +11,7 @@ Stock side: Microsoft avionics source, Apr 2026 (G1000 2.1.13, SR22T 2.1.9). The
 | Descent acknowledgement | 441 | Missing | Done 0.2 |
 | ESP roll / pitch / speed | 516-519 | Missing | Done 0.2 |
 | Automatic LVL | 454 | Missing | Done 0.2.1 |
-| ESP interrupt with AP DISC held | 516 | Missing | Avionics, if the sim reports the held switch |
+| ESP interrupt with AP DISC held | 516 | Missing | Done 0.13, if the button reports being held |
 | MINSPD annunciation | 452 | Missing | Done 0.2, speeds corrected 0.4 |
 | Underspeed protection flies the airplane | 452-453 | Missing | Done 0.3 |
 | Overspeed protection, MAXSPD | 453-454 | Missing | Done 0.3; trigger speed assumed 185 KIAS / M .42 |
@@ -39,7 +39,8 @@ Stock side: Microsoft avionics source, Apr 2026 (G1000 2.1.13, SR22T 2.1.9). The
 | Smart Airspace | 222 | Missing | Avionics |
 | AOA indicator | 70-71 | Missing | Avionics |
 | SVT unusual attitude cues | 107-108 | Missing by source search | Avionics |
-| Sensor miscompare | 105-106 | Missing | Low value |
+| Sensor miscompare, one ADAHRS out | 105-106 | Missing | Avionics; planned with the Failures page |
+| GPS integrity lost: low-speed ESP off | -03 p. 490 | Missing | Planned with the Failures page |
 | Voice alerts | 541-542 | Missing | Done 0.4 in the custom aircraft; traffic and timer calls missing |
 | IFR/VFR charts | 472-475 | Listed, disabled | Navigraph plugin instead |
 | Connext, FlightStream | 477, 487-489 | Missing | ForeFlight routes done 0.4 with the Companion app; weather not |

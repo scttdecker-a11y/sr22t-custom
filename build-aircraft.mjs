@@ -1,6 +1,6 @@
 // Builds the "SR22T G6 Custom" aircraft: a preset on the simulator's own SR22T. Goes in Community2024.
-import fs from 'fs'; import path from 'path';
-const root=path.dirname(new URL(import.meta.url).pathname), out=path.join(root,'package2024','sr22t-custom-aircraft');
+import {fileURLToPath} from 'url'; import fs from 'fs'; import path from 'path';
+const root=path.dirname(fileURLToPath(import.meta.url)), out=path.join(root,'package2024','sr22t-custom-aircraft');
 fs.rmSync(path.join(root,'package2024'),{recursive:true,force:true});
 const SR='SimObjects/Airplanes/asobo_sr22', PRE=SR+'/presets/microsoft/sr22t_custom', ATT=SR+'/attachments/sr22tcustom';
 const put=(f,t)=>{f=path.join(out,f);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,t.replace(/\r?\n/g,'\r\n'))};

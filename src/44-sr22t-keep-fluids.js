@@ -4,7 +4,7 @@
     const KEEP_KEY = 'SR22T_CUSTOM_FLUIDS';
     let fluids = null;
 
-    /** io: read() -> {l, r, tl, tr, comp}, write(values), parked() -> bool, ready() -> bool, load() -> text, save(text) */
+    /** io: read() -> {l, r, tl, tr, comp}, write(values, fuel, tks), parked() -> bool, ready() -> bool, load() -> text, save(text) */
     function createFluidKeeper(io) {
         const k = { phase: 'wait', note: '', restored: false, loaded: null, saved: null };
         let since = 0, tries = 0, lastText = '', savedAt = 0, wasParked = false;
@@ -14,8 +14,8 @@
         };
         const fuelOff = function (a, b) { return Math.max(Math.abs(a.l - b.l), Math.abs(a.r - b.r)) > 0.5; };
         const tksOff = function (a, b) { return Math.abs(a.tl + a.tr - b.tl - b.tr) > 0.3; };
-        /** The simulator has gone back to its own load, rather than the pilot adding something. */
-        const reverted = function (c) { return (fuelOff(c, k.saved) && !fuelOff(c, k.loaded)) || (tksOff(c, k.saved) && !tksOff(c, k.loaded)); };
+        /** The simulator has gone back to its own load, rather than the pilot adding something. Fuel and TKS are judged apart. */
+        const fuelBack = function (c) { return fuelOff(c, k.saved) && !fuelOff(c, k.loaded); }, tksBack = function (c) { return tksOff(c, k.saved) && !tksOff(c, k.loaded); };
         const round = function (v) { return Math.round(v * 100) / 100; };
         const keep = function (now) {
             const c = io.read(), text = JSON.stringify({ l: round(c.l), r: round(c.r), tl: round(c.tl), tr: round(c.tr), comp: round(Math.max(c.comp, 0)) });
@@ -29,15 +29,16 @@
                 if (now - since < 6000) return;                        // the simulator can still change the load just after the start
                 k.loaded = io.read(); k.saved = parse();
                 if (k.saved && io.parked()) {
-                    io.write(k.saved); k.restored = true; tries = 1; since = now; k.phase = 'hold';
+                    io.write(k.saved, true, true); k.restored = true; tries = 1; since = now; k.phase = 'hold';
                     k.note = 'Fuel and TKS restored from last flight';
                 } else { k.phase = 'run'; wasParked = io.parked(); }
                 return;
             }
             if (k.phase === 'hold') {
                 const c = io.read(), parked = io.parked();
-                // Put back again only if the simulator went back to its own load, not if the pilot has added fuel.
-                if (parked && tries < 5 && now - since > 1500 && reverted(c)) { io.write(k.saved); tries++; since = now; }
+                // Put back again only what the simulator has gone back on, so fuel the pilot has added is left alone.
+                const fuel = fuelBack(c), tks = tksBack(c);
+                if (parked && tries < 5 && now - since > 1500 && (fuel || tks)) { io.write(k.saved, fuel, tks); tries++; since = now; }
                 if (!parked || now - since > 6000) {
                     if (fuelOff(c, k.saved) && !fuelOff(c, k.loaded)) { k.note = 'The simulator kept its own fuel load'; k.restored = false; }
                     else if (!fuelOff(c, k.saved)) io.computer(k.saved.comp);                    // last, because lowering the tanks counts as fuel burned
@@ -54,7 +55,7 @@
         /** Back to what the simulator loaded. */
         k.undo = function (now) {
             if (!k.canUndo()) return;
-            io.write(k.loaded); io.computer(io.usable ? io.usable(k.loaded.l, k.loaded.r) : k.loaded.l + k.loaded.r);
+            io.write(k.loaded, true, true); io.computer(io.usable ? io.usable(k.loaded.l, k.loaded.r) : k.loaded.l + k.loaded.r);
             k.restored = false; k.note = 'Using the simulator\u2019s fuel and TKS'; savedAt = now;
         };
         return k;
@@ -66,11 +67,13 @@
         const comp = function (gal) { bus.getPublisher().pub('fuel_adjustment', { amount: Math.round(gal * 10) / 10, direction: 'set' }); };
         fluids = window.__sr22tFluids = createFluidKeeper({
             read: function () { const q = rawTanks(), t = tks(); return { l: q[0], r: q[1], tl: t ? t.left : 0, tr: t ? t.right : 0, comp: simNum('L:WT1000_Fuel_GalRemaining', 'gallons') }; },
-            write: function (v) {
-                SimVar.SetSimVarValue('FUEL TANK LEFT MAIN QUANTITY', 'gallons', v.l);
-                SimVar.SetSimVarValue('FUEL TANK RIGHT MAIN QUANTITY', 'gallons', v.r);
+            write: function (v, fuel, anti) {
+                if (fuel) {
+                    SimVar.SetSimVarValue('FUEL TANK LEFT MAIN QUANTITY', 'gallons', v.l);
+                    SimVar.SetSimVarValue('FUEL TANK RIGHT MAIN QUANTITY', 'gallons', v.r);
+                }
                 const t = tks();
-                if (t && t.restore) t.restore(v.tl, v.tr);
+                if (anti && t && t.restore) t.restore(v.tl, v.tr);
             },
             computer: comp,
             usable: function (l, r) { const u = unusablePerTank(); return Math.max(0, l - u) + Math.max(0, r - u); },

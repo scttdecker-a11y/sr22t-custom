@@ -1,5 +1,6 @@
     // ===== Module 24: Autopilot underspeed (USP) and overspeed protection =====
-    // Sources: SR22T GFC 700 supplement P/N 13772-135 (USP modes, speeds, recovery) and Perspective+ Pilot's Guide
+    // Sources: GFC 700 supplements 13772-135 Rev 04 (SR22T, Perspective) and 11934-S57 Rev 2 pp. 27-29 (SR20, Perspective+), which
+    // agree on USP modes, speeds and recovery, and the Perspective+ Pilot's Guide
     // 190-02183-01 Rev A, pp. 451-454 (annunciations, overspeed modes). The supplement and the guide disagree on
     // FLC/IAS; the supplement is airplane-specific, so FLC holds MINSPD here. The guide gives no overspeed trigger
     // speed, so the airplane's 185 KIAS / Mach .42 autopilot limit is used.
@@ -65,7 +66,7 @@
                     osp = cmd > high + (s.osp ? 0.1 : 0.5) && ias > maxSpeed - 3;
                 }
 
-                const stall = simNum('STALL WARNING', 'bool') > 0;
+                const stall = stallWarning();
                 const minSpd = minSpdLimits(simNum('FLAPS HANDLE INDEX', 'number'), simNum('STRUCTURAL DEICE SWITCH', 'bool') > 0)[0];
                 const critical = ALTITUDE_CRITICAL.indexOf(mode) >= 0;
                 let usp = 0;
@@ -120,14 +121,15 @@
             return c;
         };
         const guard = function (driver, fn, fallback) {
-            const c = get(driver);
-            if (c.failed) return fallback();
-            try { return fn(c); } catch (e) {
-                c.failed = true;   // never leave the autopilot without a pitch command
+            let c = driver._sr22tProt;
+            if (c && c.failed) return fallback();
+            try { c = get(driver); return fn(c); } catch (e) {
+                if (c) c.failed = true; else driver._sr22tProt = { failed: true };   // never leave the autopilot without a pitch command
                 console.error('SR22T Custom: speed protection stopped', e);
                 return fallback();
             }
         };
+        const finite = function (v, otherwise) { return isFinite(v) ? v : otherwise; };
         const commandedPitch = function () { return simNum('AUTOPILOT PITCH HOLD REF', 'degrees'); };
 
         D.update = function () {
@@ -137,7 +139,7 @@
                 const idle = self.apValues.verticalActive.get() === sdk.APVerticalModes.NONE;
                 if (idle) { c.managed = false; c.ref = undefined; c.prot.reset(); }
                 else if (!c.driven && c.ref !== undefined) {
-                    const out = c.prot.limit(c.ref);
+                    const out = finite(c.prot.limit(c.ref), c.ref);
                     if (Math.abs(out - c.ref) > 0.05) {
                         c.managed = true;
                         stock.drivePitch.call(self, out);
@@ -158,7 +160,7 @@
                 const up = maxUp === undefined ? self.apValues.maxNoseUpPitchAngle.get() : maxUp;
                 const cmd = sdk.MathUtils.clamp(self.getAdjustedPitch(pitch, adjustAoa, adjustWind), -up, down);
                 if (!isFinite(cmd)) return stock.drivePitch.apply(self, args);
-                const out = c.prot.limit(cmd);
+                const out = finite(c.prot.limit(cmd), cmd);
                 return out === cmd ? stock.drivePitch.apply(self, args) : stock.drivePitch.call(self, out, false, false, rate, maxDown, maxUp);
             }, function () { return stock.drivePitch.apply(self, args); });
         };

@@ -1,7 +1,8 @@
 // Lifts whole, author-fenced feature blocks out of wazooda's SR20 Realism Mod (CC BY-NC 4.0) for use on the SR22T.
 // usage: node tools/port-sr20.mjs <folder holding sr20mfdplugins.js / sr20pfdplugins.js / *.css>
+import {fileURLToPath} from 'url';
 import fs from 'fs'; import path from 'path';
-const src=process.argv[2], out=path.join(path.dirname(new URL(import.meta.url).pathname),'..','src');
+const src=process.argv[2], out=path.join(path.dirname(fileURLToPath(import.meta.url)),'..','src');
 const cut=(text,name,js)=>{const b=js?`// ---- SR20 ${name} begin`:`/* ---- SR20 ${name} begin`,e=js?`// ---- SR20 ${name} end`:`/* ---- SR20 ${name} end`;const i=text.indexOf(b),j=text.indexOf(e);if(i<0||j<0)throw Error('no block '+name);return text.slice(text.lastIndexOf('\n',i)+1,text.indexOf('\n',j)+1)};
 const power=/(?:SimVar\.GetSimVarValue|\bg)\('CIRCUIT ON:39', '[bB]ool'\)/g;
 const must=(t,from,to)=>{if(!t.includes(from))throw Error('edit target missing: '+from.slice(0,70));return t.split(from).join(to)};
@@ -125,4 +126,14 @@ const plugFile=(which,global,file,title,cfg,body,tail)=>{fs.writeFileSync(path.j
     }
     msfsSdk.registerPlugin(Sr22tMessagesPlugin);
 `);
+}
+// Airport names come from a data file and go into markup: write them as plain text (audit finding 17).
+{
+ const f=path.join(out,fs.readdirSync(out).find(n=>n.startsWith('40-')));let s=fs.readFileSync(f,'utf8');
+ const swap=(a,b)=>{if(!s.includes(a))throw new Error('airport name patch: '+a);s=s.replace(a,b)};
+ if(!s.includes('const plain = t =>')){
+  swap('            const placed = [];\n            for (const sg of (doc ?',"            const plain = t => String(t).replace(/[&<>\"]/g, '');   // SR22T: names come from a data file and go into markup\n            const placed = [];\n            for (const sg of (doc ?");
+  swap('text-anchor="middle">${sg.text}</text>','text-anchor="middle">${plain(sg.text)}</text>');swap('stroke-width="0.6">${name}</text>','stroke-width="0.6">${plain(name)}</text>');swap("fill=\"#ffffff\">${ident || ''}</text>","fill=\"#ffffff\">${plain(ident || '')}</text>");
+ }
+ fs.writeFileSync(f,s);
 }

@@ -58,7 +58,7 @@ if(process.argv[1].endsWith('t7.mjs')){
  { // hypoxia from FL220 with no pilot
   const r=await rig(true);const S=r.S;const states=[];r.e.bus.getSubscriber().on('sr22t_hypoxia').handle(v=>states.push([Math.round(r.time()-1000),v,Math.round(S['INDICATED ALTITUDE'])]));
   S['AUTOPILOT ALTITUDE LOCK VAR:1']=22000;r.st.alt=22000*FT;r.st.v=190*KT;r.st.power=.85;r.ap.apValues.capturedAltitude.set(22000);r.mode(r.V.ALT,r.L.ROLL);
-  const tick=()=>r.pub.pub('simTime',r.time()*1000);let seen=0;const go=async(s,w)=>{for(let i=0;i<s;i++){r.run(1,()=>{tick()});if(states.length!==seen){seen=states.length;await wait(1200)}if(w&&w())return}};
+  const tick=()=>r.pub.pub('simTime',r.time()*1000);let seen=0;const go=async(s,w)=>{for(let i=0;i<s;i++){r.run(1,()=>{tick()});if(states.length!==seen){seen=states.length;r.run(1,tick);await wait(1200)}if(w&&w())return}};
   await go(580);assert.equal(states.length,0);r.pub.pub('hEvent','AS1000_MFD_SOFTKEYS_3');await go(590);assert.equal(states.length,0,'softkey resets');
   r.pub.pub('hEvent','AS1000_MID_COM_1_Push');await go(15);assert.equal(states.at(-1)?.[1],1,'audio panel does not count');
   S['AUTOPILOT HEADING LOCK DIR']=77;await go(2);assert.equal(states.at(-1)[1],0,'heading knob resets');

@@ -142,6 +142,13 @@
         menu.addItem(6, 'Fill TKS', function () { if (window.__sr22tTks && window.__sr22tTks.service) window.__sr22tTks.service(); });
     }
 
+    /** Runs fn when the simulator takes a component away. */
+    function onDestroyed(c, fn) {
+        const destroy = c.destroy;
+        if (typeof destroy !== 'function') return;
+        c.destroy = function () { try { fn(); } catch (e) {} return destroy.apply(c, arguments); };
+    }
+
     /** Anti-Ice panel: time and range use the selected tank only; L and R boxes show which valves are open. */
     function patchAntiIcePanel(c) {
         if (!SR22T_CFG.tksModel || !c || c.__sr22tTks || !c.leftFluidSubject || !c.rightFluidSubject || !Array.isArray(c.numberArray) || c.numberArray.length !== 7 || !c.leftLabelBoxRef) return;
@@ -163,6 +170,7 @@
                     x[1].instance.style.stroke = tank === x[2] ? 'cyan' : 'none';
                 });
             };
-            c.props.bus.getSubscriber().on('simTime').atFrequency(2).handle(function () { try { paint(); } catch (e) {} });
+            const painting = c.props.bus.getSubscriber().on('simTime').atFrequency(2).handle(function () { try { paint(); } catch (e) {} });
+            onDestroyed(c, function () { painting.destroy(); usable.destroy(); });
         };
     }

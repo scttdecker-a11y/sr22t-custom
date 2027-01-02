@@ -1,5 +1,5 @@
     // ===== Module 25: Hypoxia recognition and automatic descent =====
-    // Perspective+ Pilot's Guide pp. 520-522 and GFC 700 supplement 13772-135. Active above 14,900 ft pressure altitude
+    // Perspective+ Pilot's Guide pp. 520-522 and GFC 700 supplement 11934-S57 Rev 2 p. 30. Active above 14,900 ft pressure altitude
     // with the autopilot on. The first inactivity interval is read from the guide's Figure 8-51.
 
     const HYPOXIA_INTERVAL_MIN = [[15000, 30], [18000, 20], [20000, 14.7], [21000, 12.2], [22000, 10], [23000, 8],
@@ -14,7 +14,11 @@
         return 60 * t[t.length - 1][1];
     }
 
-    /** Watches for pilot activity on both displays: softkeys, knobs, autopilot keys and anything a knob changes. */
+    /**
+     * Watches for pilot activity on both displays: softkeys, knobs, autopilot keys and the settings a knob changes. Cirrus counts
+     * key presses and knob turns (supplement p. 30); Garmin's guide leaves knob turns out (p. 494). The course is not watched,
+     * and the heading bug only while nothing but a knob can move it, because the avionics also set those by themselves.
+     */
     function watchPilotActivity(bus, onActivity) {
         const sub = bus.getSubscriber();
         sub.on('hEvent').handle(function (name) {
@@ -22,16 +26,23 @@
             if (/_MID_|AUDIO|_PTT/i.test(name)) return;    // the audio panel and push-to-talk do not count
             onActivity();
         });
-        const KEYS = /^(AP_(MASTER|PANEL_\w+|HDG_HOLD|NAV1_HOLD|APR_HOLD|BC_HOLD|VS_HOLD|ALT_HOLD|N1_HOLD|WING_LEVELER|VS_VAR_(INC|DEC)|SPD_VAR_(INC|DEC)|PITCH_REF_INC_(UP|DN))|AUTOPILOT_\w+|FLIGHT_LEVEL_CHANGE|TOGGLE_FLIGHT_DIRECTOR|YAW_DAMPER_TOGGLE|AUTO_THROTTLE_TO_GA)$/;
+        const KEYS = /^(AP_(MASTER|PANEL_\w+|HDG_HOLD|NAV1_HOLD|APR_HOLD|BC_HOLD|VS_HOLD|ALT_HOLD|N1_HOLD|WING_LEVELER|VS_VAR_(INC|DEC)|SPD_VAR_(INC|DEC)|PITCH_REF_INC_(UP|DN))|AUTOPILOT_\w+|FLIGHT_LEVEL_CHANGE|TOGGLE_FLIGHT_DIRECTOR|YAW_DAMPER_TOGGLE|AUTO_THROTTLE_TO_GA|HEADING_BUG_(INC|DEC)|VOR[12]_OBI_(INC|DEC))$/;
         sub.on('key_intercept').handle(function (d) { if (d && KEYS.test(d.key)) onActivity(); });
-        const vars = [['AUTOPILOT HEADING LOCK DIR', 'degrees'], ['KOHLSMAN SETTING MB:1', 'millibars'], ['TRANSPONDER CODE:1', 'number'],
+        const syncing = function () {
+            const s = window.__sr20HeadingSync;
+            return !!(s && s.manager && s.manager.isHeadingSyncModeActive);
+        };
+        const vars = [['KOHLSMAN SETTING MB:1', 'millibars'], ['TRANSPONDER CODE:1', 'number'],
             ['COM STANDBY FREQUENCY:1', 'MHz'], ['COM STANDBY FREQUENCY:2', 'MHz'], ['COM ACTIVE FREQUENCY:1', 'MHz'], ['COM ACTIVE FREQUENCY:2', 'MHz'],
-            ['NAV STANDBY FREQUENCY:1', 'MHz'], ['NAV STANDBY FREQUENCY:2', 'MHz'], ['NAV OBS:1', 'degrees'], ['NAV OBS:2', 'degrees']];
-        let last = null;
+            ['NAV STANDBY FREQUENCY:1', 'MHz'], ['NAV STANDBY FREQUENCY:2', 'MHz']];
+        let last = null, heading = NaN;
         return function poll() {
             const now = vars.map(function (v) { return simNum(v[0], v[1]).toFixed(3); }).join();
             if (last !== null && now !== last) onActivity();
             last = now;
+            const bug = simNum('AUTOPILOT HEADING LOCK DIR', 'degrees');
+            if (isFinite(heading) && Math.abs(bug - heading) > 0.5 && !syncing()) onActivity();
+            heading = bug;
         };
     }
 
@@ -64,11 +75,20 @@
             const capturing = mode === M.CAP && Math.abs(sr22tAutopilot.apValues.capturedAltitude.get() - target) < 50;
             if (mode !== M.FLC && !capturing && simNum('INDICATED ALTITUDE', 'feet') - target > 300) {
                 const flc = sr22tAutopilot.verticalModes.get(M.FLC);
-                if (flc) flc.activate();
+                if (flc) flc.activate(); else return false;
             }
             const mach = simNum('AIRSPEED MACH', 'mach'), ias = simNum('AIRSPEED INDICATED', 'knots');
             const speed = Math.round(Math.min(AP_MAX_KIAS, mach > 0.1 ? ias * AP_MAX_MACH / mach : AP_MAX_KIAS));
             if (Math.abs(simNum('AUTOPILOT AIRSPEED HOLD VAR', 'knots') - speed) >= 1) SimVar.SetSimVarValue('K:AP_SPD_VAR_SET', 'number', speed);
+            return true;
+        };
+        /** Level at the target: the autopilot is holding an altitude there. Passing through it is not enough. */
+        const holding = function (target, indicated) {
+            const M = sdk.APVerticalModes;
+            if (sr22tAutopilot.apValues.verticalActive.get() === M.ALT) return indicated < target + 100;
+            // Below the target without a capture: have the autopilot hold here rather than go on down.
+            if (sr22tAutopilot.apValues.verticalActive.get() !== M.CAP && indicated < target - 150) sr22tAutopilot.verticalPressed({ mode: M.ALT, set: true });
+            return false;
         };
 
         bus.getSubscriber().on('simTime').atFrequency(2).handle(function (time) {
@@ -85,10 +105,10 @@
                 case HYP.Monitor: if (idle >= hypoxiaInterval(altitude)) setState(HYP.Alert); break;
                 case HYP.Alert: if (phase >= 60) setState(HYP.Caution); break;
                 case HYP.Caution: if (phase >= 60) setState(HYP.Warning); break;
-                case HYP.Warning: if (phase >= 60) { setState(HYP.Descend1); commandDescent(14000); } break;
-                case HYP.Descend1: commandDescent(14000); if (Math.abs(indicated - 14000) < 100) setState(HYP.Hold1); break;
+                case HYP.Warning: if (phase >= 60 && commandDescent(14000)) setState(HYP.Descend1); break;
+                case HYP.Descend1: commandDescent(14000); if (holding(14000, indicated)) setState(HYP.Hold1); break;
                 case HYP.Hold1: if (phase >= 240) { setState(HYP.Descend2); commandDescent(12500); } break;
-                case HYP.Descend2: commandDescent(12500); if (Math.abs(indicated - 12500) < 100) setState(HYP.Hold2); break;
+                case HYP.Descend2: commandDescent(12500); if (holding(12500, indicated)) setState(HYP.Hold2); break;
             }
         });
     }

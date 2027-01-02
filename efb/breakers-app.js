@@ -16,6 +16,7 @@ export class BreakerPanel {
         this.caps = [];
         this.queue = [];          // clicks waiting for the MFD to take the one before
         this.beat = NaN; this.beatAt = 0; this.asked = 0; this.size = '';
+        this.seq = Math.floor(Math.random() * 9000);   // a reopened panel must not repeat the last request's number
         const face = this.face = el('div', 'cbp-face', root);
         PANEL.forEach((column) => {
             const col = el('div', 'cbp-col', face);
@@ -48,7 +49,7 @@ export class BreakerPanel {
         if (now - this.beatAt > 3000 || read('COUNT') !== this.caps.length) this.live = false;
         // A request stays in the variable until the MFD has taken it, so quick clicks are sent one by one.
         if (!this.live) this.queue = [];
-        else if (this.queue.length && !read('REQ') && now - this.asked > 250) { this.asked = now; SimVar.SetSimVarValue('L:SR22T_CB_REQ', 'number', this.queue.shift()); }
+        else if (this.queue.length && !read('REQ') && now - this.asked > 250) { this.asked = now; this.seq = this.seq % 9000 + 1; SimVar.SetSimVarValue('L:SR22T_CB_REQ', 'number', this.seq * 1000 + this.queue.shift()); }
         const bits = (n) => [read(n + 0), read(n + 1)], has = (w, i) => (w[Math.floor(i / WORD)] & (1 << (i % WORD))) !== 0;
         const P = bits('P'), D = bits('D'), F = bits('F');
         let pulled = 0;
@@ -72,7 +73,7 @@ export class BreakerPanel {
         this.face.style.transform = 'translate(' + ((w - FACE.w * k) / 2).toFixed(1) + 'px,' + ((h - FACE.h * k) / 2).toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
     }
 
-    destroy() { clearInterval(this.timer); }
+    destroy() { clearInterval(this.timer); this.queue = []; this.live = false; }
 }
 
 class BreakersView extends AppView {
@@ -82,7 +83,7 @@ class BreakersView extends AppView {
         super.onAfterRender(node);
         this.panel = new BreakerPanel(this.root.instance);
     }
-    destroy() { if (this.panel) this.panel.destroy(); super.destroy(); }
+    destroy() { if (this.panel) { this.panel.destroy(); this.panel = null; } super.destroy(); }
 }
 
 class Sr22tBreakersApp extends App {

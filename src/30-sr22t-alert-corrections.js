@@ -7,7 +7,7 @@
 
     /** True within `margin` knots of the stall at the present load factor, from angle of attack: lift goes with speed squared. */
     function nearStall(ias, aoa, zeroLift, stall, margin) {
-        if (!(stall > zeroLift) || !(ias > 20)) return aoa >= stall;
+        if (!(stall > zeroLift) || !(ias > 20)) return stall > zeroLift && aoa >= stall;
         return ias * (1 - Math.sqrt(Math.max(aoa - zeroLift, 0) / (stall - zeroLift))) <= margin;
     }
 
@@ -18,15 +18,24 @@
     };
     const tksOn = function () { return simNum('L:WT1000_TKS_CurrentMode', 'number') !== 0; };
 
+    /**
+     * The one stall signal. In the airplane a single switch drives the horn, the red STALL message, ESP, LVL and underspeed
+     * protection (POH 7-68, GFC 700 supplement 11934-S57 Rev 2 pp. 18, 27-28), so everything here asks this function.
+     * The simulator's own warning always counts too; with alertCorrections off it is the only source.
+     */
+    function stallWarning() {
+        if (simNum('SIM ON GROUND', 'bool') > 0) return false;
+        if (simNum('STALL WARNING', 'bool') > 0) return true;
+        return SR22T_CFG.alertCorrections && nearStall(simNum('AIRSPEED INDICATED', 'knots'), simNum('INCIDENCE ALPHA', 'degrees'), simNum('ZERO LIFT ALPHA', 'degrees'),
+            simNum('STALL ALPHA', 'degrees'), STALL_MARGIN_KT + (tksOn() ? STALL_MARGIN_ICE_KT : 0));
+    }
+
     const ALERT_FIXES = function () {
         const W = sdk.AnnunciationType.Warning, C = sdk.AnnunciationType.Caution, A = sdk.AnnunciationType.Advisory;
         const ias = function () { return simNum('AIRSPEED INDICATED', 'knots'); };
         const fixes = {};
         if (SR22T_CFG.alertCorrections) {
-            fixes['aero-stall' + W] = function () {
-                return simNum('SIM ON GROUND', 'bool') === 0 && nearStall(ias(), simNum('INCIDENCE ALPHA', 'degrees'), simNum('ZERO LIFT ALPHA', 'degrees'),
-                    simNum('STALL ALPHA', 'degrees'), STALL_MARGIN_KT + (tksOn() ? STALL_MARGIN_ICE_KT : 0));
-            };
+            fixes['aero-stall' + W] = stallWarning;
             // POH 3A-8: 10 to 30 psi counts at or above 1,000 RPM. Below that it is normal at idle. The high side is as stock.
             fixes['oil-press' + C] = function () {
                 const p = Math.round(simNum('ENG OIL PRESSURE:1', 'psi'));
@@ -76,11 +85,23 @@
             const cond = fixes[key];
             if (!cond) return t;
             delete fixes[key];   // the first owner is the airplane's plugin
-            const bindState = t.bindStateUpdate, use = function () {
-                return bindState.call(t, function () { try { return !!cond(); } catch (e) { return false; } });
+            // On an error the airplane's own condition takes over for good, so an alert can never go missing.
+            const bindState = t.bindStateUpdate;
+            let failed = false, started = false;
+            const ours = function (stock) {
+                started = true;
+                return function () {
+                    if (!failed) {
+                        try { return !!cond(); } catch (e) { failed = true; console.error('SR22T Custom: alert ' + key + ' is back to stock', e); }
+                    }
+                    return !!stock.apply(this, arguments);
+                };
             };
-            t.bind = use;
-            t.bindStateUpdate = use;
+            t.bind = function (toWatch, predicate) {
+                const readable = toWatch && typeof toWatch.get === 'function' && typeof predicate === 'function';
+                return started ? t : bindState.call(t, ours(function () { return readable && predicate(toWatch.get()); }));
+            };
+            t.bindStateUpdate = function (predicate, state) { return started ? t : bindState.call(t, ours(predicate), state); };
             return t;
         };
     })();

@@ -217,7 +217,7 @@
         if (seq !== overlay.glideSeq) { overlay.glideSeq = seq; overlay.glideSeqAt = Date.now(); }
         const terrainRing = window.__sr22tPorted && simNum('L:SR20_GLIDE_VALID', 'number') === 1 && Date.now() - (overlay.glideSeqAt || 0) < 3000;
         if (!overlay.reserve && !overlay.glide) { if (p.ringsDrawn) p.ringCtx.clearRect(0, 0, MAP_W, MAP_H); p.ringsDrawn = false; return; }
-        const gph = simNum('ENG FUEL FLOW GPH:1', 'gallons per hour'), gal = simNum('L:WT1000_Fuel_GalRemaining', 'gallons');
+        const gph = simNum('ENG FUEL FLOW GPH:1', 'gallons per hour') + simNum('L:SR22T_FF_EXTRA', 'number'), gal = simNum('L:WT1000_Fuel_GalRemaining', 'gallons');
         const onGround = simNum('SIM ON GROUND', 'bool') > 0;
         const tasRatio = Math.sqrt(Math.max(simNum('AMBIENT DENSITY', 'slugs per cubic feet') / 0.0023769, 0.2));
         drawRings(p.ringCtx, p.component.compiledMap.context.projection, {
@@ -227,6 +227,21 @@
             glide: overlay.glide && !onGround && !terrainRing ? glideRing(simNum('PLANE ALT ABOVE GROUND MINUS CG', 'feet'), GLIDE_KIAS / tasRatio, simNum('AMBIENT WIND VELOCITY', 'knots'), simNum('AMBIENT WIND DIRECTION', 'degrees')) : null
         });
         p.ringsDrawn = true;
+    }
+
+    function clearOverlays(say) {
+        const p = overlay.page;
+        if (!p) return;
+        try {
+            if (p.ringCtx) p.ringCtx.clearRect(0, 0, MAP_W, MAP_H);
+            p.ringsDrawn = false;
+            const c = p.vsdCtx;
+            if (!c) return;
+            c.clearRect(0, 0, MAP_W, VSD_H);
+            if (!say) return;
+            c.fillStyle = '#000'; c.fillRect(0, 0, MAP_W, VSD_H);
+            c.fillStyle = '#ffff00'; c.font = '18px Roboto, sans-serif'; c.textAlign = 'center'; c.fillText('VERTICAL PROFILE NOT AVAILABLE', MAP_W / 2, VSD_H / 2);
+        } catch (e) {}
     }
 
     /** Called for every component: finds the navigation map page and adds the overlays to it. */
@@ -284,10 +299,15 @@
         sub.on('lnavdata_waypoint_distance').handle(function (v) { overlay.nav.waypoint = v; });
         sub.on('lnavdata_destination_distance').handle(function (v) { overlay.nav.destination = v; });
         sub.on('lnavdata_xtk').handle(function (v) { overlay.nav.xtk = v; });
-        let failed = false;
+        // An old picture must never look like a current one: after an error both drawings are cleared, then tried again.
+        let errors = 0, retryAt = 0;
         sub.on('simTime').atFrequency(4).handle(function () {
-            if (failed) return;
-            try { updateOverlays(binder.fms); } catch (e) { failed = true; console.error('SR22T Custom: map overlays stopped', e); }
+            if (Date.now() < retryAt) return;
+            try { updateOverlays(binder.fms); errors = 0; } catch (e) {
+                if (++errors === 1) console.error('SR22T Custom: map overlays failed', e);
+                if (errors >= 4) retryAt = Date.now() + 5000;
+                clearOverlays(errors >= 4);
+            }
         });
     }
 

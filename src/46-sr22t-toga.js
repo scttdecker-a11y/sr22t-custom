@@ -32,11 +32,36 @@
         }
         const manager = window.garminsdk && window.garminsdk.GarminGoAroundManager && window.garminsdk.GarminGoAroundManager.prototype;
         if (manager && typeof manager.onGpsNavSourceSelected === 'function') {
+            const stock = manager.onGpsNavSourceSelected;
             manager.onGpsNavSourceSelected = function () {
-                const fms = this.fms.get();
-                if (fms.canMissedApproachActivate()) fms.activateMissedApproach();
+                try {
+                    const fms = this.fms.get();
+                    if (fms.canMissedApproachActivate()) fms.activateMissedApproach();
+                    else if (canMissEarly(fms)) fms.publisher.pub(fms.lnavControlTopicMap.activate_missed_approach, true, true, true);
+                } catch (e) {
+                    console.error('SR22T Custom: go-around is back to stock', e);
+                    manager.onGpsNavSourceSelected = stock;
+                    return stock.apply(this, arguments);
+                }
             };
         }
+    }
+
+    /**
+     * The go-around button before the final approach fix. Stock starts the missed approach only from the FAF on. In the airplane a
+     * loaded approach is enough (190-02183-03 p. 389), and waypoints then run on along the approach into the missed (p. 260).
+     * Only this button does it; "Activate Missed Approach" on the PROC page keeps the stock rule. The active leg must be in the approach.
+     */
+    function canMissEarly(fms) {
+        if (!SR22T_CFG.earlyMissedApproach || !fms.publisher || !fms.lnavControlTopicMap || !fms.lnavControlTopicMap.activate_missed_approach) return false;
+        if (fms.activateMaprState && fms.activateMaprState.get()) return false;
+        const DTO = window.garminsdk.DirectToState;
+        if (DTO && fms.getDirectToState() === DTO.TORANDOM) return false;
+        const plan = fms.hasPrimaryFlightPlan() && fms.getPrimaryFlightPlan();
+        if (!plan || fms.cdiSource.type !== sdk.NavSourceType.Gps || plan.segmentCount <= 0 || plan.activeLateralLeg >= plan.length - 1) return false;
+        const at = plan.getSegmentIndex(plan.activeLateralLeg), segment = at > 0 && plan.getSegment(at);
+        if (!segment || segment.segmentType !== sdk.FlightPlanSegmentType.Approach || !segment.legs.length) return false;
+        return sdk.BitFlags.isAll(segment.legs[segment.legs.length - 1].flags, sdk.LegDefinitionFlags.MissedApproach);
     }
 
     function installTogaModes(proto) {
@@ -73,6 +98,7 @@
             };
 
             ap.lateralPressed = function (data) {
+                if (data && data.set === false && arm.lat !== LAT.NONE && data.mode === arm.lat) { arm.lat = LAT.NONE; return undefined; }   // off means off, in the air too
                 if (data && (data.mode === LAT.HEADING || data.mode === LAT.NAV) && latActive() === LAT.TO && grounded()) {
                     arm.lat = toggle(arm.lat, data.mode, LAT.NONE, data.set);
                     return undefined;
@@ -81,6 +107,7 @@
                 return lateral.apply(this, arguments);
             };
             ap.verticalPressed = function (data) {
+                if (data && data.set === false && arm.vert !== VERT.NONE && data.mode === arm.vert) { arm.vert = VERT.NONE; return undefined; }
                 if (data && data.mode === VERT.FLC && vertActive() === VERT.TO && grounded()) {
                     arm.vert = toggle(arm.vert, data.mode, VERT.NONE, data.set);
                     return undefined;

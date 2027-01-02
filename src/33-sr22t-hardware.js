@@ -12,7 +12,7 @@
     const WATCH_KEYS = ['MAGNETO', 'MAGNETO_SET', 'MAGNETO1_SET', 'MAGNETO_INCR', 'MAGNETO_DECR', 'MAGNETO1_INCR', 'MAGNETO1_DECR',
         'SET_STARTER1_HELD', 'STARTER1_SET', 'STARTER_SET', 'TOGGLE_STARTER1', 'TOGGLE_ALL_STARTERS', 'FUEL_PUMP', 'TOGGLE_ELECT_FUEL_PUMP', 'TOGGLE_ELECT_FUEL_PUMP1',
         'ELECT_FUEL_PUMP_SET', 'ELECT_FUEL_PUMP1_SET', 'FUEL_SELECTOR_LEFT', 'FUEL_SELECTOR_RIGHT', 'FUEL_SELECTOR_OFF', 'FUEL_SELECTOR_SET', 'PITOT_HEAT_TOGGLE', 'PITOT_HEAT_ON', 'PITOT_HEAT_OFF', 'PITOT_HEAT_SET',
-        'FLAPS_INCR', 'FLAPS_DECR', 'FLAPS_UP', 'FLAPS_1', 'FLAPS_2', 'FLAPS_DOWN', 'FLAPS_SET', 'AUTO_THROTTLE_TO_GA', 'AUTOPILOT_OFF', 'ELEV_TRIM_UP', 'ELEV_TRIM_DN',
+        'FLAPS_INCR', 'FLAPS_DECR', 'FLAPS_UP', 'FLAPS_1', 'FLAPS_2', 'FLAPS_DOWN', 'FLAPS_SET', 'AUTO_THROTTLE_TO_GA', 'AUTOPILOT_OFF', 'AUTOPILOT_DISENGAGE_SET', 'AUTOPILOT_DISENGAGE_TOGGLE', 'ELEV_TRIM_UP', 'ELEV_TRIM_DN',
         'COM_RADIO_FRACT_INC', 'COM_RADIO_FRACT_DEC', 'COM_RADIO_FRACT_INC_CARRY', 'COM_RADIO_FRACT_DEC_CARRY', 'COM_RADIO_WHOLE_INC', 'COM_RADIO_WHOLE_DEC', 'COM2_RADIO_FRACT_INC', 'COM2_RADIO_FRACT_DEC', 'COM_STBY_RADIO_SET_HZ', 'COM2_STBY_RADIO_SET_HZ'];
 
     const magFixSaved = function () { try { return String(persistReadRaw(MAG_FIX_KEY)) === '1'; } catch (e) { return false; } };
@@ -112,7 +112,12 @@
                         line('Fuel selector', tank === 2 ? 'LEFT' : tank === 3 ? 'RIGHT' : tank === 0 ? 'OFF' : tank) + line('Flaps', ['UP', '50%', '100%'][n('FLAPS HANDLE INDEX', 'number')] || '____') +
                         line('COM 1 / 2 standby', n('COM STANDBY FREQUENCY:1', 'MHz').toFixed(4) + ' / ' + n('COM STANDBY FREQUENCY:2', 'MHz').toFixed(4)) + line('Pitot heat', onOff(n('PITOT HEAT SWITCH:1', 'bool'))) + line('Ice protection', onOff(n('STRUCTURAL DEICE SWITCH', 'bool'))) +
                         line('Brakes left / right', Math.round(n('BRAKE LEFT POSITION', 'percent over 100') * 100) + ' / ' + Math.round(n('BRAKE RIGHT POSITION', 'percent over 100') * 100) + ' %')) +
-                    '</div><div style="width:50%;padding:0 5px;box-sizing:border-box">' + box('Last signals received', h.log.length ? h.log.map(function (e) {
+                    '</div><div style="width:50%;padding:0 5px;box-sizing:border-box">' +
+                    box('Flight controls', line('Pitch and roll', espDiag.direct ? 'DIRECT' : 'THROUGH ESP') + line('AP DISC held', espDiag.held ? 'YES' : 'NO', espDiag.held ? 'green' : '') +
+                        line('Delay, last / worst', isFinite(espDiag.delay) ? espDiag.delay + ' / ' + espDiag.worst + ' ms' : '____') +
+                        line('Stall warning, sim / used', onOff(n('STALL WARNING', 'bool')) + ' / ' + onOff(stallWarning() ? 1 : 0)) +
+                        (espDirectSaved() !== espDiag.direct ? line('Next flight', espDirectSaved() ? 'DIRECT, NO ESP' : 'ESP ON', 'amber') : '')) +
+                    box('Last signals received', h.log.length ? h.log.map(function (e) {
                         return line(esc(e.name) + (e.value === undefined ? '' : ' = ' + esc(e.value)), Math.round((now - e.at) / 1000) + ' s');
                     }).join('') : line('Move a switch', '')) + '</div></div>';
             }
@@ -121,6 +126,7 @@
         x.common(menu);
         menu.addItem(4, 'Mag Fix', function () { const h = hw(); if (h) { h.setFix(!h.mags.on); menu.getItem(4).value.set(h.mags.on); if (page) page.draw(); } }, magFixSaved());
         menu.addItem(6, 'Clear', function () { const h = hw(); if (h) { h.log.length = 0; h.check.reset(); if (page) page.draw(); } });
+        menu.addItem(8, 'Direct', function () { const on = !espDirectSaved(); persistWriteRaw(ESP_DIRECT_KEY, on ? '1' : '0'); menu.getItem(8).value.set(on); if (page) page.draw(); }, espDirectSaved());
         menu.addItem(10, 'Breakers', function () { x.viewService.open('Sr22tBreakerPage'); });
         x.menuSystem.addMenu('sr22t-hardware', menu);
         x.viewService.registerView('Sr22tHardwarePage', function () { const v = x.F.buildComponent(HardwarePage, x.props); page = v.instance; return v; });

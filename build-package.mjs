@@ -1,9 +1,10 @@
 // Joins the avionics and the aircraft into the one folder pilots install: Community2024/sr22t-custom. Run after build.mjs and build-aircraft.mjs.
-import fs from 'fs'; import path from 'path';
-const root=path.dirname(new URL(import.meta.url).pathname), dist=path.join(root,'dist'), out=path.join(dist,'sr22t-custom');
+import {fileURLToPath} from 'url'; import fs from 'fs'; import path from 'path';
+const root=path.dirname(fileURLToPath(import.meta.url)), dist=path.join(root,'dist'), out=path.join(dist,'sr22t-custom');
 fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 fs.cpSync(path.join(root,'package2024/sr22t-custom-aircraft'),out,{recursive:true});
 fs.cpSync(path.join(root,'package/sr22t-custom-avionics/html_ui'),path.join(out,'html_ui'),{recursive:true});
+fs.copyFileSync(path.join(root,'LICENSE.txt'),path.join(out,'LICENSE-SR22T-Custom.txt'));
 fs.copyFileSync(path.join(root,'licenses/LICENSE-msfs-g1000nxi-enhancements.txt'),path.join(out,'LICENSE-msfs-g1000nxi-enhancements.txt'));
 fs.copyFileSync(path.join(root,'licenses/NOTICE-tablet-app.txt'),path.join(out,'NOTICE-tablet-app.txt'));
 const walk=(d,b='')=>fs.readdirSync(path.join(d,b),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d,b+e.name+'/'):[b+e.name]);

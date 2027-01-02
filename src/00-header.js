@@ -14,6 +14,7 @@
     // ---- Feature switches. true = on, false = stock behaviour. ----
     const SR22T_CFG = {
         goAroundKeepsAutopilot: true,   // TO/GA in the air leaves the autopilot engaged
+        earlyMissedApproach: true,      // TO/GA before the final approach fix starts the missed approach too, if the active leg is in the approach
         togaModes: true,                // TO/GA: double-press guard, modes armed on the ground, pitch wheel returns to PIT
         reminderMessages: true,         // ALTITUDE SEL, COURSE SELECT, VNAV ALT SEL, VNAV NOT ARMED, PITOT HEAT FAIL, fans, TIMER EXPIRD
         headingSync: true,              // HDG knob pushed while flying a NAV course: the bug follows the heading
